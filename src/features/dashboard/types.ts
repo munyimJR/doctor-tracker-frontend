@@ -1,0 +1,35 @@
+import type { Patient } from "@/features/patients/types";
+
+export const INTERVALS = ["day", "week", "month"] as const;
+export type Interval = (typeof INTERVALS)[number];
+
+export type DashboardParams = {
+  from: string;
+  to: string;
+  interval: Interval;
+};
+
+export type NamedCount = { name: string; count: number };
+export type PeriodCount = { period: string; count: number };
+
+export type TopDoctor = {
+  id: string;
+  name: string;
+  specialization: string;
+  patientCount: number;
+};
+
+export type DashboardStats = {
+  totals: {
+    doctors: number;
+    patients: number;
+    averagePatientsPerDoctor: number;
+    newDoctors: number;
+    newPatients: number;
+  };
+  patientsOverTime: PeriodCount[];
+  conditions: NamedCount[];
+  topDoctors: TopDoctor[];
+  specializations: NamedCount[];
+  recentPatients: Patient[];
+};
