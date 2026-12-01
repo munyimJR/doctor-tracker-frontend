@@ -5,10 +5,14 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
-import { FilterBar } from "@/components/shared/filter-bar";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/shared/search-input";
+import {
+  FilterField,
+  TableToolbar,
+  type FilterChip,
+} from "@/components/shared/table-toolbar";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -18,10 +22,11 @@ import { Select } from "@/components/ui/form-controls";
 import { PAGE_SIZE } from "@/config/pagination";
 import { useFormOptions } from "@/features/options/hooks";
 import { useClampPage } from "@/hooks/use-clamp-page";
+import { useTableSort } from "@/hooks/use-table-sort";
 import { readDate, readPage, useUrlParams } from "@/hooks/use-url-params";
-import { formatDate, pluralize } from "@/lib/format";
+import { formatDate, formatRange, pluralize } from "@/lib/format";
 import { useDoctors } from "../hooks";
-import type { Doctor } from "../types";
+import { DOCTOR_SORT_FIELDS, type Doctor } from "../types";
 import { DoctorFormDrawer } from "./doctor-form-drawer";
 
 function DoctorName({ doctor }: { doctor: Doctor }) {
@@ -42,15 +47,23 @@ function DoctorName({ doctor }: { doctor: Doctor }) {
 }
 
 const columns: Column<Doctor>[] = [
-  { id: "doctor", header: "Doctor", cell: (doctor) => <DoctorName doctor={doctor} /> },
+  {
+    id: "doctor",
+    header: "Doctor",
+    sortKey: "name",
+    cell: (doctor) => <DoctorName doctor={doctor} />,
+  },
   {
     id: "specialization",
     header: "Specialization",
+    sortKey: "specialization",
     cell: (doctor) => <Badge tone="primary">{doctor.specialization}</Badge>,
   },
   {
     id: "hospital",
     header: "Hospital / phone",
+    sortKey: "hospital",
+    sortLabels: { asc: "Hospital (A–Z)", desc: "Hospital (Z–A)" },
     cell: (doctor) => (
       <>
         <p className="font-medium">{doctor.hospital}</p>
@@ -62,6 +75,9 @@ const columns: Column<Doctor>[] = [
   {
     id: "added",
     header: "Added",
+    sortKey: "createdAt",
+    firstSortOrder: "desc",
+    sortLabels: { asc: "Added (oldest first)", desc: "Added (newest first)" },
     cell: (doctor) => (
       <span className="whitespace-nowrap">{formatDate(doctor.createdAt)}</span>
     ),
@@ -99,7 +115,8 @@ function renderDoctorCard(doctor: Doctor) {
 }
 
 export function DoctorsView() {
-  const { searchParams, setParams, resetParams } = useUrlParams();
+  const { searchParams, setParams } = useUrlParams();
+  const sorting = useTableSort(searchParams, setParams, DOCTOR_SORT_FIELDS);
   const { specializations, hospitals } = useFormOptions();
   const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -111,10 +128,47 @@ export function DoctorsView() {
     hospital: searchParams.get("hospital") ?? undefined,
     from: readDate(searchParams, "from"),
     to: readDate(searchParams, "to"),
+    ...sorting.apiSort,
   };
-  const hasActiveFilters = Boolean(
-    params.search || params.specialization || params.hospital || params.from || params.to,
-  );
+  const hasDateRange = Boolean(params.from || params.to);
+  const chips: FilterChip[] = [
+    ...(params.specialization
+      ? [
+          {
+            id: "specialization",
+            label: `Specialization: ${params.specialization}`,
+            onRemove: () => setParams({ specialization: null }),
+          },
+        ]
+      : []),
+    ...(params.hospital
+      ? [
+          {
+            id: "hospital",
+            label: `Hospital: ${params.hospital}`,
+            onRemove: () => setParams({ hospital: null }),
+          },
+        ]
+      : []),
+    ...(hasDateRange
+      ? [
+          {
+            id: "added",
+            label: `Added: ${formatRange(params.from, params.to)}`,
+            onRemove: () => setParams({ from: null, to: null }),
+          },
+        ]
+      : []),
+  ];
+  const hasActiveFilters = chips.length > 0 || Boolean(params.search);
+  const clearFilters = () =>
+    setParams({
+      search: null,
+      specialization: null,
+      hospital: null,
+      from: null,
+      to: null,
+    });
 
   const { data, error, isPlaceholderData, refetch } = useDoctors(params);
   const goToPage = useCallback((page: number) => setParams({ page }), [setParams]);
@@ -134,44 +188,54 @@ export function DoctorsView() {
       />
 
       <Card className="overflow-hidden">
-        <FilterBar hasActiveFilters={hasActiveFilters} onReset={resetParams}>
-          <SearchInput
-            className="w-full xl:w-72"
-            label="Search doctors"
-            placeholder="Search by name or email"
-            value={params.search ?? ""}
-            onSearch={(search) => setParams({ search })}
-          />
-          <Select
-            className="w-full sm:w-52"
-            aria-label="Specialization"
-            value={params.specialization ?? ""}
-            onChange={(event) => setParams({ specialization: event.target.value })}
-          >
-            <option value="">All specializations</option>
-            {specializations.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </Select>
-          <Select
-            className="w-full sm:w-56"
-            aria-label="Hospital"
-            value={params.hospital ?? ""}
-            onChange={(event) => setParams({ hospital: event.target.value })}
-          >
-            <option value="">All hospitals</option>
-            {hospitals.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </Select>
-          <DateRangeFilter
-            className="w-full sm:w-auto"
-            legend="Added"
-            from={params.from}
-            to={params.to}
-            onChange={setParams}
-          />
-        </FilterBar>
+        <TableToolbar
+          hasActiveFilters={hasActiveFilters}
+          chips={chips}
+          onReset={clearFilters}
+          search={
+            <SearchInput
+              label="Search doctors"
+              placeholder="Search by name or email"
+              value={params.search ?? ""}
+              onSearch={(search) => setParams({ search })}
+            />
+          }
+          filters={
+            <>
+              <FilterField label="Specialization">
+                <Select
+                  aria-label="Specialization"
+                  value={params.specialization ?? ""}
+                  onChange={(event) => setParams({ specialization: event.target.value })}
+                >
+                  <option value="">All specializations</option>
+                  {specializations.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </Select>
+              </FilterField>
+              <FilterField label="Hospital">
+                <Select
+                  aria-label="Hospital"
+                  value={params.hospital ?? ""}
+                  onChange={(event) => setParams({ hospital: event.target.value })}
+                >
+                  <option value="">All hospitals</option>
+                  {hospitals.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </Select>
+              </FilterField>
+              <DateRangeFilter
+                layout="stacked"
+                legend="Added"
+                from={params.from}
+                to={params.to}
+                onChange={setParams}
+              />
+            </>
+          }
+        />
 
         <DataTable
           caption="Doctors"
@@ -180,6 +244,8 @@ export function DoctorsView() {
           getRowId={(doctor) => doctor.id}
           renderCard={renderDoctorCard}
           isRefreshing={isPlaceholderData}
+          sort={sorting.active}
+          onSortChange={sorting.change}
           errorMessage={error?.message}
           onRetry={() => refetch()}
           emptyState={

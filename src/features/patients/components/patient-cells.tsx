@@ -5,14 +5,21 @@ import { Button } from "@/components/ui/button";
 import { GENDER_LABELS, STATUS_LABELS, STATUS_TONES } from "../labels";
 import type { Patient, PatientStatus } from "../types";
 
-export function PatientName({ patient }: { patient: Patient }) {
+type PatientNameProps = {
+  patient: Patient;
+  /** The table has an Age column of its own, so it leaves the age out here. */
+  hideAge?: boolean;
+};
+
+export function PatientName({ patient, hideAge = false }: PatientNameProps) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <Avatar name={patient.name} />
       <div className="min-w-0">
         <p className="truncate font-semibold">{patient.name}</p>
         <p className="text-xs whitespace-nowrap text-ink-soft">
-          {patient.code} · {patient.age} yrs · {GENDER_LABELS[patient.gender]}
+          {patient.code} · {hideAge ? "" : `${patient.age} yrs · `}
+          {GENDER_LABELS[patient.gender]}
         </p>
       </div>
     </div>

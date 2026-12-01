@@ -17,7 +17,17 @@ export type Patient = {
   createdAt: string;
 };
 
+export const PATIENT_SORT_FIELDS = [
+  "name",
+  "age",
+  "condition",
+  "status",
+  "createdAt",
+] as const;
+
 export type PatientListParams = {
+  sort?: (typeof PATIENT_SORT_FIELDS)[number];
+  order?: "asc" | "desc";
   page: number;
   limit: number;
   search?: string;

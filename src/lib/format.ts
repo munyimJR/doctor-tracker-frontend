@@ -36,3 +36,11 @@ export function toDateParam(date: Date) {
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
 }
+
+/** A date range from the address bar, such as "01 Jan 2026 – 31 Jan 2026". */
+export function formatRange(from?: string, to?: string) {
+  const show = (value: string) => formatDate(`${value}T00:00:00`);
+  if (from && to) return `${show(from)} – ${show(to)}`;
+  if (from) return `from ${show(from)}`;
+  return to ? `until ${show(to)}` : "";
+}
