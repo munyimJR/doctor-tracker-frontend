@@ -52,10 +52,22 @@ export function DrawerBody({ children }: { children: ReactNode }) {
   return <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>;
 }
 
-export function DrawerFooter({ children }: { children: ReactNode }) {
+type DrawerActionsProps = {
+  onCancel: () => void;
+  submitLabel: string;
+  isPending: boolean;
+};
+
+/** The footer of a form drawer: Cancel, and the button that submits the form. */
+export function DrawerActions({ onCancel, submitLabel, isPending }: DrawerActionsProps) {
   return (
     <footer className="flex justify-end gap-3 border-t border-line px-6 py-4">
-      {children}
+      <Button variant="secondary" onClick={onCancel}>
+        Cancel
+      </Button>
+      <Button type="submit" isLoading={isPending}>
+        {submitLabel}
+      </Button>
     </footer>
   );
 }

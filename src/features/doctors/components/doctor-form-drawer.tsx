@@ -2,12 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Drawer, DrawerBody, DrawerFooter } from "@/components/ui/drawer";
+import { Drawer, DrawerActions, DrawerBody } from "@/components/ui/drawer";
 import { Field, Input, Select } from "@/components/ui/form-controls";
 import { useFormOptions } from "@/features/options/hooks";
-import { applyFieldErrors } from "@/lib/form-errors";
+import { saveCallbacks } from "@/lib/form-errors";
 import { useCreateDoctor } from "../hooks";
 import { doctorSchema, type DoctorInput } from "../schema";
 
@@ -44,16 +42,15 @@ function DoctorForm({ onClose }: { onClose: () => void }) {
   });
 
   const onSubmit = handleSubmit((values) =>
-    createDoctor.mutate(values, {
-      onSuccess: ({ data }) => {
-        toast.success(`${data.name} was added.`);
-        onClose();
-      },
-      onError: (error) => {
-        applyFieldErrors(error, setError, values);
-        toast.error(error.message);
-      },
-    }),
+    createDoctor.mutate(
+      values,
+      saveCallbacks({
+        successMessage: `${values.name} was added.`,
+        onClose,
+        setError,
+        values,
+      }),
+    ),
   );
 
   return (
@@ -122,14 +119,11 @@ function DoctorForm({ onClose }: { onClose: () => void }) {
           </Field>
         </div>
       </DrawerBody>
-      <DrawerFooter>
-        <Button variant="secondary" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button type="submit" isLoading={createDoctor.isPending}>
-          Create doctor
-        </Button>
-      </DrawerFooter>
+      <DrawerActions
+        onCancel={onClose}
+        submitLabel="Create doctor"
+        isPending={createDoctor.isPending}
+      />
     </form>
   );
 }

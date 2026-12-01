@@ -1,8 +1,7 @@
 "use client";
 
+import type { ParamUpdates } from "./use-url-params";
 import { DEFAULT_SORT, readSort, type ActiveSort, type SortOrder } from "@/lib/sorting";
-
-type SetParams = (updates: Record<string, string | null>) => void;
 
 /**
  * Keeps the chosen column and direction in the URL. `apiSort` goes to the API, and is
@@ -10,7 +9,7 @@ type SetParams = (updates: Record<string, string | null>) => void;
  */
 export function useTableSort<Key extends string>(
   searchParams: URLSearchParams,
-  setParams: SetParams,
+  setParams: (updates: ParamUpdates) => void,
   allowed: readonly Key[],
 ) {
   const { sort, order } = readSort(searchParams, allowed);

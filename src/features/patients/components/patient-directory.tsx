@@ -8,11 +8,7 @@ import { DataTable, type Column } from "@/components/shared/data-table";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/shared/search-input";
-import {
-  FilterField,
-  TableToolbar,
-  type FilterChip,
-} from "@/components/shared/table-toolbar";
+import { FilterField, TableToolbar } from "@/components/shared/table-toolbar";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/feedback";
@@ -20,7 +16,8 @@ import { Select } from "@/components/ui/form-controls";
 import { PAGE_SIZE } from "@/config/pagination";
 import { useDoctorOptions } from "@/features/doctors/hooks";
 import { OptionFilter } from "@/features/options/components/option-filter";
-import { useClampPage } from "@/hooks/use-clamp-page";
+import { useFilterChips } from "@/hooks/use-filter-chips";
+import { usePageNavigation } from "@/hooks/use-page-navigation";
 import { useTableSort } from "@/hooks/use-table-sort";
 import { readDate, readPage, useUrlParams } from "@/hooks/use-url-params";
 import { formatDate, formatRange } from "@/lib/format";
@@ -65,57 +62,25 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
   // until the address holds one. The panel's own dropdown loads the list when opened.
   const { data: doctorOptions } = useDoctorOptions(Boolean(filters.doctorId));
   const chosenDoctor = doctorOptions?.find((option) => option.id === filters.doctorId);
-  const statusLabel = filters.status
-    ? (STATUS_LABELS[filters.status as PatientStatus] ?? filters.status)
-    : "";
-  const chips: FilterChip[] = [
-    ...(filters.condition
-      ? [
-          {
-            id: "condition",
-            label: `Condition: ${filters.condition}`,
-            onRemove: () => setParams({ condition: null }),
-          },
-        ]
-      : []),
-    ...(filters.status
-      ? [
-          {
-            id: "status",
-            label: `Status: ${statusLabel}`,
-            onRemove: () => setParams({ status: null }),
-          },
-        ]
-      : []),
-    ...(filters.doctorId
-      ? [
-          {
-            id: "doctor",
-            label: `Doctor: ${chosenDoctor?.name ?? "Selected doctor"}`,
-            onRemove: () => setParams({ doctorId: null }),
-          },
-        ]
-      : []),
-    ...(filters.from || filters.to
-      ? [
-          {
-            id: "registered",
-            label: `Registered: ${formatRange(filters.from, filters.to)}`,
-            onRemove: () => setParams({ from: null, to: null }),
-          },
-        ]
-      : []),
-  ];
-  const hasActiveFilters = chips.length > 0 || Boolean(filters.search);
-  const clearFilters = () =>
-    setParams({
-      search: null,
-      condition: null,
-      status: null,
-      doctorId: null,
-      from: null,
-      to: null,
-    });
+  const { chips, hasActiveFilters, clearAll } = useFilterChips(
+    [
+      ["Condition", filters.condition, "condition"],
+      [
+        "Status",
+        filters.status &&
+          (STATUS_LABELS[filters.status as PatientStatus] ?? filters.status),
+        "status",
+      ],
+      [
+        "Doctor",
+        filters.doctorId && (chosenDoctor?.name ?? "Selected doctor"),
+        "doctorId",
+      ],
+      ["Registered", formatRange(filters.from, filters.to), "from", "to"],
+    ],
+    filters.search,
+    setParams,
+  );
   const page = readPage(searchParams);
 
   const { data, error, isPlaceholderData, refetch } = usePatients({
@@ -125,8 +90,11 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     page,
     limit: PAGE_SIZE,
   });
-  const goToPage = (next: number) => setParams({ page: next });
-  useClampPage(isPlaceholderData ? undefined : data?.meta, page, goToPage);
+  const goToPage = usePageNavigation(
+    isPlaceholderData ? undefined : data?.meta,
+    page,
+    setParams,
+  );
 
   const actions = (patient: Patient) => (
     <PatientActions
@@ -219,7 +187,7 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
         <TableToolbar
           hasActiveFilters={hasActiveFilters}
           chips={chips}
-          onReset={clearFilters}
+          onReset={clearAll}
           search={
             <SearchInput
               label="Search patients"
