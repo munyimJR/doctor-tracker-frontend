@@ -140,13 +140,14 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "patient",
       header: "Patient",
+      width: 12.5,
       sortKey: "name",
       cell: (p) => <PatientName patient={p} hideAge />,
     },
     {
       id: "age",
       header: "Age",
-      width: 5.5,
+      width: 5,
       sortKey: "age",
       sortLabels: { asc: "Age (youngest first)", desc: "Age (oldest first)" },
       cell: (p) => p.age,
@@ -154,7 +155,7 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "condition",
       header: "Condition",
-      width: 12.5,
+      width: 9.5,
       sortKey: "condition",
       cell: (p) => (
         <span className="block truncate" title={p.condition}>
@@ -183,7 +184,7 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "registered",
       header: "Registered",
-      width: 9,
+      width: 8.5,
       sortKey: "createdAt",
       firstSortOrder: "desc",
       sortLabels: { asc: "Registered (oldest first)", desc: "Registered (newest first)" },
@@ -192,11 +193,11 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "status",
       header: "Status",
-      width: 8,
+      width: 9.5,
       sortKey: "status",
       cell: (p) => <StatusBadge status={p.status} />,
     },
-    { id: "actions", header: "Actions", width: 7.5, align: "right", cell: actions },
+    { id: "actions", header: "Actions", width: 7, align: "right", cell: actions },
   ];
 
   function confirmDelete() {

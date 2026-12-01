@@ -101,7 +101,7 @@ function DashboardContent({
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
             title="New patients"
@@ -125,7 +125,7 @@ function DashboardContent({
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader title="Patients per doctor" description="Largest caseloads" />
           <div className="p-5">

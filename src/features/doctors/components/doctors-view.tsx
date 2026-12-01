@@ -50,20 +50,21 @@ const columns: Column<Doctor>[] = [
   {
     id: "doctor",
     header: "Doctor",
+    width: 14,
     sortKey: "name",
     cell: (doctor) => <DoctorName doctor={doctor} />,
   },
   {
     id: "specialization",
     header: "Specialization",
-    width: 11,
+    width: 10,
     sortKey: "specialization",
     cell: (doctor) => <Badge tone="primary">{doctor.specialization}</Badge>,
   },
   {
     id: "hospital",
     header: "Hospital / phone",
-    width: 14,
+    width: 13,
     sortKey: "hospital",
     sortLabels: { asc: "Hospital (A–Z)", desc: "Hospital (Z–A)" },
     cell: (doctor) => (
@@ -78,13 +79,13 @@ const columns: Column<Doctor>[] = [
   {
     id: "patients",
     header: "Patients",
-    width: 6.5,
+    width: 6,
     cell: (doctor) => doctor.patientCount,
   },
   {
     id: "added",
     header: "Added",
-    width: 9,
+    width: 8,
     sortKey: "createdAt",
     firstSortOrder: "desc",
     sortLabels: { asc: "Added (oldest first)", desc: "Added (newest first)" },

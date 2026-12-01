@@ -52,14 +52,14 @@ export function TableToolbar({
           {chips.map((chip) => (
             <li
               key={chip.id}
-              className="inline-flex items-center gap-1 rounded-full bg-tint py-1 pr-1 pl-3 text-xs font-semibold text-tint-ink"
+              className="inline-flex max-w-full items-center gap-0.5 rounded-full bg-tint py-0.5 pr-0.5 pl-3 text-xs font-semibold text-tint-ink"
             >
               {chip.label}
               <button
                 type="button"
                 onClick={chip.onRemove}
                 aria-label={`Remove filter ${chip.label}`}
-                className="rounded-full p-1 transition-colors hover:bg-primary-500/20"
+                className="shrink-0 rounded-full p-1.5 transition-colors hover:bg-primary-500/20"
               >
                 <X className="size-3" aria-hidden />
               </button>
@@ -117,7 +117,7 @@ function FilterPanel({
             <p className="text-sm font-bold">Filter the list</p>
             {children}
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-line p-3">
+          <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-line bg-surface p-3">
             <Button
               variant="ghost"
               size="sm"
