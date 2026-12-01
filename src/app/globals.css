@@ -59,14 +59,15 @@
 }
 
 /*
- * Chart colors. --chart-1 is the single-series color. The status colors follow the
- * dashboard palette; the light one relies on the legend's labels and numbers.
+ * Chart colors. --chart-1 is the single-series color. The three status colors are one
+ * teal family, dark to light, so the donut matches the theme; the legend beside it
+ * carries the exact numbers because the lightest shade has limited contrast.
  */
 :root {
   --chart-1: #0b8f7c;
-  --status-under-treatment: #1e1b3a;
-  --status-stable: #7c6cf2;
-  --status-follow-up: #e4e8f2;
+  --status-under-treatment: #0d4049;
+  --status-stable: #14917f;
+  --status-follow-up: #5dbfae;
 }
 
 @theme inline {
