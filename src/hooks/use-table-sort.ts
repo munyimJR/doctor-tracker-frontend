@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { DEFAULT_SORT, readSort, type ActiveSort, type SortOrder } from "@/lib/sorting";
 
 type SetParams = (updates: Record<string, string | null>) => void;
@@ -17,16 +16,11 @@ export function useTableSort<Key extends string>(
   const { sort, order } = readSort(searchParams, allowed);
   const active: ActiveSort = sort && order ? { key: sort, order } : DEFAULT_SORT;
 
-  const change = useCallback(
-    (key: string, nextOrder: SortOrder) => {
-      const isDefault = key === DEFAULT_SORT.key && nextOrder === DEFAULT_SORT.order;
-      // The default order needs no address parameters.
-      setParams(
-        isDefault ? { sort: null, order: null } : { sort: key, order: nextOrder },
-      );
-    },
-    [setParams],
-  );
+  const change = (key: string, nextOrder: SortOrder) => {
+    const isDefault = key === DEFAULT_SORT.key && nextOrder === DEFAULT_SORT.order;
+    // The default order needs no address parameters.
+    setParams(isDefault ? { sort: null, order: null } : { sort: key, order: nextOrder });
+  };
 
   return { apiSort: { sort, order }, active, change };
 }

@@ -1,6 +1,6 @@
 import { LayoutDashboard, Stethoscope, Users, type LucideIcon } from "lucide-react";
 
-export type NavigationItem = {
+type NavigationItem = {
   label: string;
   href: string;
   icon: LucideIcon;

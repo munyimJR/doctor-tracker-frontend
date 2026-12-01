@@ -10,7 +10,7 @@ import { QUERY_ROOTS } from "@/config/query-keys";
 import { patientsApi } from "./api";
 import type { PatientListParams } from "./types";
 
-export const patientKeys = {
+const patientKeys = {
   list: (params: PatientListParams) => [...QUERY_ROOTS.patients, "list", params] as const,
 };
 

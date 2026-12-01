@@ -11,12 +11,15 @@ import { formatDate, formatNumber, pluralize } from "@/lib/format";
 import { readDashboardParams } from "../date-range";
 import { useDashboardStats } from "../hooks";
 import type { DashboardParams, DashboardStats } from "../types";
-import { AgeGroupsChart } from "./age-groups-chart";
-import { CategoryBarChart } from "./category-bar-chart";
+import { ChartCard } from "./chart-card";
+import {
+  AgeGroupsChart,
+  CategoryBarChart,
+  PatientStatusDonut,
+  PatientsTrendChart,
+} from "./charts";
 import { DashboardFilters } from "./dashboard-filters";
 import { DashboardSkeleton } from "./dashboard-skeleton";
-import { PatientStatusDonut } from "./patient-status-donut";
-import { PatientsTrendChart } from "./patients-trend-chart";
 import { RecentPatients } from "./recent-patients";
 import { StatCard } from "./stat-card";
 import { TopDoctors } from "./top-doctors";
@@ -102,22 +105,14 @@ function DashboardContent({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader
-            title="New patients"
-            description={`${pluralize(totals.newPatients, "registration")} · ${range}`}
-          />
-          <div className="p-5">
-            {totals.newPatients > 0 ? (
-              <PatientsTrendChart
-                data={stats.patientsOverTime}
-                interval={params.interval}
-              />
-            ) : (
-              noData
-            )}
-          </div>
-        </Card>
+        <ChartCard
+          className="lg:col-span-2"
+          title="New patients"
+          description={`${pluralize(totals.newPatients, "registration")} · ${range}`}
+          isEmpty={totals.newPatients === 0}
+        >
+          <PatientsTrendChart data={stats.patientsOverTime} interval={params.interval} />
+        </ChartCard>
 
         <PatientStatusDonut
           data={stats.statuses}
@@ -126,60 +121,45 @@ function DashboardContent({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader title="Patients per doctor" description="Largest caseloads" />
-          <div className="p-5">
-            {stats.topDoctors.length > 0 ? (
-              <TopDoctors doctors={stats.topDoctors} />
-            ) : (
-              noData
-            )}
-          </div>
-        </Card>
+        <ChartCard
+          title="Patients per doctor"
+          description="Largest caseloads"
+          isEmpty={stats.topDoctors.length === 0}
+        >
+          <TopDoctors doctors={stats.topDoctors} />
+        </ChartCard>
 
-        <Card>
-          <CardHeader title="Patients by age" description="New patients in this period" />
-          <div className="p-5">
-            {totals.newPatients > 0 ? (
-              <AgeGroupsChart groups={stats.ageGroups} />
-            ) : (
-              noData
-            )}
-          </div>
-        </Card>
+        <ChartCard
+          title="Patients by age"
+          description="New patients in this period"
+          isEmpty={totals.newPatients === 0}
+        >
+          <AgeGroupsChart groups={stats.ageGroups} />
+        </ChartCard>
 
-        <Card>
-          <CardHeader title="Top conditions" description="New patients in this period" />
-          <div className="p-5">
-            {stats.conditions.length > 0 ? (
-              <CategoryBarChart
-                caption="Most common conditions"
-                data={stats.conditions.slice(0, 8)}
-                unit="patient"
-              />
-            ) : (
-              noData
-            )}
-          </div>
-        </Card>
-
-        <Card>
-          <CardHeader
-            title="Patients by specialization"
-            description="New patients in this period"
+        <ChartCard
+          title="Top conditions"
+          description="New patients in this period"
+          isEmpty={stats.conditions.length === 0}
+        >
+          <CategoryBarChart
+            caption="Most common conditions"
+            data={stats.conditions.slice(0, 8)}
+            unit="patient"
           />
-          <div className="p-5">
-            {stats.patientsBySpecialization.length > 0 ? (
-              <CategoryBarChart
-                caption="Patients by specialization"
-                data={stats.patientsBySpecialization}
-                unit="patient"
-              />
-            ) : (
-              noData
-            )}
-          </div>
-        </Card>
+        </ChartCard>
+
+        <ChartCard
+          title="Patients by specialization"
+          description="New patients in this period"
+          isEmpty={stats.patientsBySpecialization.length === 0}
+        >
+          <CategoryBarChart
+            caption="Patients by specialization"
+            data={stats.patientsBySpecialization}
+            unit="patient"
+          />
+        </ChartCard>
       </div>
 
       <Card className="overflow-hidden">

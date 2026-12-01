@@ -2,23 +2,19 @@
 
 import { ArrowRight, Plus, SearchX } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
+import { FilterSelect } from "@/components/shared/filter-select";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/shared/search-input";
-import {
-  FilterField,
-  TableToolbar,
-  type FilterChip,
-} from "@/components/shared/table-toolbar";
+import { TableToolbar, type FilterChip } from "@/components/shared/table-toolbar";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
-import { Select } from "@/components/ui/form-controls";
 import { PAGE_SIZE } from "@/config/pagination";
 import { useFormOptions } from "@/features/options/hooks";
 import { useClampPage } from "@/hooks/use-clamp-page";
@@ -129,7 +125,6 @@ function renderDoctorCard(doctor: Doctor) {
 export function DoctorsView() {
   const { searchParams, setParams } = useUrlParams();
   const sorting = useTableSort(searchParams, setParams, DOCTOR_SORT_FIELDS);
-  const { specializations, hospitals } = useFormOptions();
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const params = {
@@ -183,7 +178,7 @@ export function DoctorsView() {
     });
 
   const { data, error, isPlaceholderData, refetch } = useDoctors(params);
-  const goToPage = useCallback((page: number) => setParams({ page }), [setParams]);
+  const goToPage = (page: number) => setParams({ page });
   useClampPage(isPlaceholderData ? undefined : data?.meta, params.page, goToPage);
 
   return (
@@ -214,30 +209,14 @@ export function DoctorsView() {
           }
           filters={
             <>
-              <FilterField label="Specialization">
-                <Select
-                  aria-label="Specialization"
-                  value={params.specialization ?? ""}
-                  onChange={(event) => setParams({ specialization: event.target.value })}
-                >
-                  <option value="">All specializations</option>
-                  {specializations.map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </Select>
-              </FilterField>
-              <FilterField label="Hospital">
-                <Select
-                  aria-label="Hospital"
-                  value={params.hospital ?? ""}
-                  onChange={(event) => setParams({ hospital: event.target.value })}
-                >
-                  <option value="">All hospitals</option>
-                  {hospitals.map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </Select>
-              </FilterField>
+              <SpecializationFilter
+                value={params.specialization ?? ""}
+                onChange={(specialization) => setParams({ specialization })}
+              />
+              <HospitalFilter
+                value={params.hospital ?? ""}
+                onChange={(hospital) => setParams({ hospital })}
+              />
               <DateRangeFilter
                 layout="stacked"
                 legend="Added"
@@ -279,5 +258,47 @@ export function DoctorsView() {
 
       <DoctorFormDrawer open={isFormOpen} onOpenChange={setIsFormOpen} />
     </>
+  );
+}
+
+/*
+ * These dropdowns load their options when the Filter panel opens, not when the page
+ * loads, so a visitor who never opens the panel never makes the request.
+ */
+function SpecializationFilter({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { specializations } = useFormOptions();
+  return (
+    <FilterSelect
+      label="Specialization"
+      allLabel="All specializations"
+      value={value}
+      options={specializations}
+      onChange={onChange}
+    />
+  );
+}
+
+function HospitalFilter({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { hospitals } = useFormOptions();
+  return (
+    <FilterSelect
+      label="Hospital"
+      allLabel="All hospitals"
+      value={value}
+      options={hospitals}
+      onChange={onChange}
+    />
   );
 }

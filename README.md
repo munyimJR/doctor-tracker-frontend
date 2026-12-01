@@ -1,5 +1,7 @@
 # Doctor Tracker — Frontend
 
+## Description
+
 Doctor Tracker is a secure administrative web application for medical practices. An
 administrator can manage doctors and their patients from one workspace, find any
 record with search, filters and pagination, and follow the growth of the practice on
@@ -166,7 +168,9 @@ API must trust the proxy headers to rate-limit by visitor address.
 ## Performance and scalability
 
 - Lists request one page at a time; the dashboard makes one request for all aggregates.
-- Each route ships its own JavaScript, so chart code loads only on the dashboard.
+- Each route ships its own JavaScript, and the chart library (about 144 KB compressed)
+  is loaded apart from the dashboard page, so the totals appear without waiting for it.
+- Filter dropdown options are requested when the Filter panel opens, not on page load.
 - The React Compiler memoizes components automatically.
 - Features are self-contained folders, so a new area does not touch existing ones.
 - For very large doctor lists, the doctor dropdown should become a searchable,
