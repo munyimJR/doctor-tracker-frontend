@@ -8,6 +8,15 @@ It talks to a separate
 [Node.js, Express and MongoDB API](https://github.com/munyimJR/doctor-tracker-backend)
 over REST.
 
+## Live demo
+
+- Website: <https://doctor-tracker-frontend-sand.vercel.app>
+- API: <https://doctor-tracker-backend-udpl.onrender.com/api/v1/health>
+- Backend repository: <https://github.com/munyimJR/doctor-tracker-backend>
+
+The demo login is provided in the submission email. The API runs on a free plan that
+sleeps when idle, so the first request after a pause can take about a minute.
+
 ## Features
 
 - **Sign in** with an httpOnly session cookie and protected routes
