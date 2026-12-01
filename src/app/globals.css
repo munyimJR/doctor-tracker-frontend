@@ -1,1 +1,94 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens. Colors follow the teal scale of the design system's style guide.
+ * Components use these names only, so a theme change happens in this file.
+ */
+@theme {
+  --color-primary-50: #effcf5;
+  --color-primary-100: #d7f8e8;
+  --color-primary-200: #b2f2d8;
+  --color-primary-300: #82d8be;
+  --color-primary-400: #59b29f;
+  --color-primary-500: #2b7f75;
+  --color-primary-600: #1f6d6b;
+  --color-primary-700: #15565b;
+  --color-primary-800: #0d4049;
+  --color-primary-900: #082f3c;
+
+  --color-canvas: #f6f8f9;
+  --color-surface: #ffffff;
+  --color-muted: #edf1f3;
+  --color-line: #dce4e8;
+  --color-line-strong: #acb5bb;
+  --color-ink: #1a1c1e;
+  --color-ink-soft: #5b626c;
+
+  --color-success-soft: #f5fcd2;
+  --color-success-ink: #3b6506;
+  --color-warning-soft: #fff3c3;
+  --color-warning-ink: #7a5214;
+  --color-info-soft: #dcf3ff;
+  --color-info-ink: #1a4393;
+  --color-danger-soft: #fdecec;
+  --color-danger: #c0264e;
+  --color-danger-ink: #9d1c3f;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-overlay: 0 20px 48px rgb(16 24 40 / 0.18);
+
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-slide-in-right: slide-in-right 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-slide-in-left: slide-in-left 220ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-500;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
