@@ -34,10 +34,21 @@ export function useTheme() {
 }
 
 export function setTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
-  try {
-    localStorage.setItem(STORAGE_KEY, theme);
-  } catch {
-    // Private browsing may block storage; the choice then lasts for this visit only.
+  const apply = () => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Private browsing may block storage; the choice then lasts for this visit only.
+    }
+  };
+
+  const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReducedMotion || !document.startViewTransition) {
+    apply();
+    return;
   }
+  // The browser fades from a picture of the old page to the new one in one step,
+  // which is smoother than animating every element's colors separately.
+  document.startViewTransition(apply);
 }
