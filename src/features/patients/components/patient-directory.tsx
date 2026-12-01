@@ -1,0 +1,248 @@
+"use client";
+
+import { SearchX } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { DataTable, type Column } from "@/components/shared/data-table";
+import { DateRangeFilter } from "@/components/shared/date-range-filter";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { Pagination } from "@/components/shared/pagination";
+import { SearchInput } from "@/components/shared/search-input";
+import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/feedback";
+import { Select } from "@/components/ui/form-controls";
+import { PAGE_SIZE } from "@/config/pagination";
+import { useDoctorOptions } from "@/features/doctors/hooks";
+import { useFormOptions } from "@/features/options/hooks";
+import { useClampPage } from "@/hooks/use-clamp-page";
+import { readDate, readPage, useUrlParams } from "@/hooks/use-url-params";
+import { formatDate } from "@/lib/format";
+import { useDeletePatient, usePatients } from "../hooks";
+import { STATUS_LABELS } from "../labels";
+import { PATIENT_STATUSES, type Patient } from "../types";
+import { PatientActions, PatientName, StatusBadge } from "./patient-cells";
+import { PatientFormDrawer, type DoctorReference } from "./patient-form-drawer";
+
+/** Which form is open: a new patient, an existing one, or none. */
+type FormState = { patient?: Patient } | null;
+
+type PatientDirectoryProps = {
+  /** Limits the list to one doctor, as on the doctor profile. */
+  doctor?: DoctorReference;
+  /** Heading above the list. It receives the action that opens an empty form. */
+  renderHeader: (openCreateForm: () => void) => ReactNode;
+};
+
+/** Patient list with search, filters, pagination, add, edit and delete. */
+export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps) {
+  const { searchParams, setParams, resetParams } = useUrlParams();
+  const { conditions } = useFormOptions();
+  const [form, setForm] = useState<FormState>(null);
+  const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
+  const deletePatient = useDeletePatient();
+
+  const filters = {
+    search: searchParams.get("search") ?? undefined,
+    condition: searchParams.get("condition") ?? undefined,
+    status: searchParams.get("status") ?? undefined,
+    doctorId: doctor ? undefined : (searchParams.get("doctorId") ?? undefined),
+    from: readDate(searchParams, "from"),
+    to: readDate(searchParams, "to"),
+  };
+  const hasActiveFilters = Object.values(filters).some(Boolean);
+  const page = readPage(searchParams);
+
+  const { data, error, isPlaceholderData, refetch } = usePatients({
+    ...filters,
+    doctorId: doctor?.id ?? filters.doctorId,
+    page,
+    limit: PAGE_SIZE,
+  });
+  const goToPage = useCallback((next: number) => setParams({ page: next }), [setParams]);
+  useClampPage(isPlaceholderData ? undefined : data?.meta, page, goToPage);
+
+  const actions = (patient: Patient) => (
+    <PatientActions
+      patient={patient}
+      onEdit={() => setForm({ patient })}
+      onDelete={setPatientToDelete}
+    />
+  );
+
+  const columns: Column<Patient>[] = [
+    { id: "patient", header: "Patient", cell: (p) => <PatientName patient={p} /> },
+    { id: "condition", header: "Condition", cell: (p) => p.condition },
+    ...(doctor
+      ? []
+      : [
+          {
+            id: "doctor",
+            header: "Doctor",
+            cell: (p: Patient) => (
+              <Link href={`/doctors/${p.doctor.id}`} className="hover:text-primary-600">
+                {p.doctor.name}
+              </Link>
+            ),
+          },
+        ]),
+    {
+      id: "registered",
+      header: "Registered",
+      cell: (p) => <span className="whitespace-nowrap">{formatDate(p.createdAt)}</span>,
+    },
+    { id: "status", header: "Status", cell: (p) => <StatusBadge status={p.status} /> },
+    { id: "actions", header: "Actions", align: "right", cell: actions },
+  ];
+
+  function confirmDelete() {
+    if (!patientToDelete) return;
+    deletePatient.mutate(patientToDelete.id, {
+      onSuccess: () => {
+        toast.success(`${patientToDelete.name} was deleted.`);
+        setPatientToDelete(null);
+      },
+      onError: (deleteError) => toast.error(deleteError.message),
+    });
+  }
+
+  return (
+    <>
+      {renderHeader(() => setForm({}))}
+
+      <Card className="overflow-hidden">
+        <FilterBar hasActiveFilters={hasActiveFilters} onReset={resetParams}>
+          <SearchInput
+            className="w-full xl:w-64"
+            label="Search patients"
+            placeholder="Search name or patient ID"
+            value={filters.search ?? ""}
+            onSearch={(search) => setParams({ search })}
+          />
+          <Select
+            className="w-full sm:w-48"
+            aria-label="Condition"
+            value={filters.condition ?? ""}
+            onChange={(event) => setParams({ condition: event.target.value })}
+          >
+            <option value="">All conditions</option>
+            {conditions.map((condition) => (
+              <option key={condition}>{condition}</option>
+            ))}
+          </Select>
+          <Select
+            className="w-full sm:w-44"
+            aria-label="Status"
+            value={filters.status ?? ""}
+            onChange={(event) => setParams({ status: event.target.value })}
+          >
+            <option value="">All statuses</option>
+            {PATIENT_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {STATUS_LABELS[status]}
+              </option>
+            ))}
+          </Select>
+          {!doctor && (
+            <DoctorFilter
+              value={filters.doctorId ?? ""}
+              onChange={(doctorId) => setParams({ doctorId })}
+            />
+          )}
+          <DateRangeFilter
+            className="w-full sm:w-auto"
+            legend="Registered"
+            from={filters.from}
+            to={filters.to}
+            onChange={setParams}
+          />
+        </FilterBar>
+
+        <DataTable
+          caption="Patients"
+          columns={columns}
+          rows={data?.data}
+          getRowId={(patient) => patient.id}
+          renderCard={(patient) => (
+            <article className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <PatientName patient={patient} />
+                {actions(patient)}
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <StatusBadge status={patient.status} />
+                <span className="font-medium">{patient.condition}</span>
+              </div>
+              <p className="text-xs text-ink-soft">
+                {!doctor && `${patient.doctor.name} · `}
+                Registered {formatDate(patient.createdAt)}
+              </p>
+            </article>
+          )}
+          isRefreshing={isPlaceholderData}
+          errorMessage={error?.message}
+          onRetry={() => refetch()}
+          emptyState={
+            <EmptyState
+              icon={SearchX}
+              title="No patients found"
+              description={
+                hasActiveFilters
+                  ? "Try a different search or reset the filters."
+                  : "Add a patient to see them here."
+              }
+            />
+          }
+        />
+        {data && !error && (
+          <Pagination meta={data.meta} itemLabel="patients" onPageChange={goToPage} />
+        )}
+      </Card>
+
+      <PatientFormDrawer
+        open={form !== null}
+        onOpenChange={(open) => !open && setForm(null)}
+        patient={form?.patient}
+        doctor={doctor}
+      />
+
+      <ConfirmDialog
+        open={patientToDelete !== null}
+        onOpenChange={(open) => !open && setPatientToDelete(null)}
+        title="Delete patient?"
+        description={`${patientToDelete?.name}'s record will be permanently removed. This cannot be undone.`}
+        confirmLabel="Delete patient"
+        isPending={deletePatient.isPending}
+        onConfirm={confirmDelete}
+      />
+    </>
+  );
+}
+
+/** Loaded separately, so doctor profiles never request the doctor options here. */
+function DoctorFilter({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (doctorId: string) => void;
+}) {
+  const { data: doctors = [] } = useDoctorOptions();
+
+  return (
+    <Select
+      className="w-full sm:w-52"
+      aria-label="Doctor"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      <option value="">All doctors</option>
+      {doctors.map((doctor) => (
+        <option key={doctor.id} value={doctor.id}>
+          {doctor.name}
+        </option>
+      ))}
+    </Select>
+  );
+}
