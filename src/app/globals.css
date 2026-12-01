@@ -59,13 +59,14 @@
 }
 
 /*
- * Chart colors, checked for color-blind separation and 3:1 contrast on white.
- * Re-validate before changing a value.
+ * Chart colors. --chart-1 is the single-series color. The status colors follow the
+ * dashboard palette; the light one relies on the legend's labels and numbers.
  */
 :root {
   --chart-1: #0b8f7c;
-  --chart-2: #d2761a;
-  --chart-3: #4a6fd0;
+  --status-under-treatment: #1e1b3a;
+  --status-stable: #7c6cf2;
+  --status-follow-up: #e4e8f2;
 }
 
 @theme inline {
