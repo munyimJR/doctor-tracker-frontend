@@ -56,25 +56,35 @@ const columns: Column<Doctor>[] = [
   {
     id: "specialization",
     header: "Specialization",
+    width: 11,
     sortKey: "specialization",
     cell: (doctor) => <Badge tone="primary">{doctor.specialization}</Badge>,
   },
   {
     id: "hospital",
     header: "Hospital / phone",
+    width: 14,
     sortKey: "hospital",
     sortLabels: { asc: "Hospital (A–Z)", desc: "Hospital (Z–A)" },
     cell: (doctor) => (
       <>
-        <p className="font-medium">{doctor.hospital}</p>
-        <p className="text-xs whitespace-nowrap text-ink-soft">{doctor.phone}</p>
+        <p className="truncate font-medium" title={doctor.hospital}>
+          {doctor.hospital}
+        </p>
+        <p className="truncate text-xs text-ink-soft">{doctor.phone}</p>
       </>
     ),
   },
-  { id: "patients", header: "Patients", cell: (doctor) => doctor.patientCount },
+  {
+    id: "patients",
+    header: "Patients",
+    width: 6.5,
+    cell: (doctor) => doctor.patientCount,
+  },
   {
     id: "added",
     header: "Added",
+    width: 9,
     sortKey: "createdAt",
     firstSortOrder: "desc",
     sortLabels: { asc: "Added (oldest first)", desc: "Added (newest first)" },
@@ -85,6 +95,7 @@ const columns: Column<Doctor>[] = [
   {
     id: "actions",
     header: "Profile",
+    width: 6,
     align: "right",
     cell: (doctor) => (
       <Link

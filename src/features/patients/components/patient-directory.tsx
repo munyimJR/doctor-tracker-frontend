@@ -146,6 +146,7 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "age",
       header: "Age",
+      width: 5.5,
       sortKey: "age",
       sortLabels: { asc: "Age (youngest first)", desc: "Age (oldest first)" },
       cell: (p) => p.age,
@@ -153,8 +154,13 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "condition",
       header: "Condition",
+      width: 12.5,
       sortKey: "condition",
-      cell: (p) => p.condition,
+      cell: (p) => (
+        <span className="block truncate" title={p.condition}>
+          {p.condition}
+        </span>
+      ),
     },
     ...(doctor
       ? []
@@ -162,8 +168,13 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
           {
             id: "doctor",
             header: "Doctor",
+            width: 11.5,
             cell: (p: Patient) => (
-              <Link href={`/doctors/${p.doctor.id}`} className="hover:text-link">
+              <Link
+                href={`/doctors/${p.doctor.id}`}
+                title={p.doctor.name}
+                className="block truncate hover:text-link"
+              >
                 {p.doctor.name}
               </Link>
             ),
@@ -172,6 +183,7 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "registered",
       header: "Registered",
+      width: 9,
       sortKey: "createdAt",
       firstSortOrder: "desc",
       sortLabels: { asc: "Registered (oldest first)", desc: "Registered (newest first)" },
@@ -180,10 +192,11 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "status",
       header: "Status",
+      width: 8,
       sortKey: "status",
       cell: (p) => <StatusBadge status={p.status} />,
     },
-    { id: "actions", header: "Actions", align: "right", cell: actions },
+    { id: "actions", header: "Actions", width: 7.5, align: "right", cell: actions },
   ];
 
   function confirmDelete() {

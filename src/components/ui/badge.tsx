@@ -21,11 +21,11 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
+        "inline-flex max-w-full items-center rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
         tones[tone],
       )}
     >
-      {children}
+      <span className="truncate">{children}</span>
     </span>
   );
 }

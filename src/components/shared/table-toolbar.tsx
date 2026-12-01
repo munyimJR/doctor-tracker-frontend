@@ -33,45 +33,45 @@ export function TableToolbar({
   onReset,
 }: TableToolbarProps) {
   return (
-    <div role="search" className="space-y-3 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1 basis-60 sm:max-w-md">{search}</div>
-        <FilterPanel
-          chipCount={chips.length}
-          hasActiveFilters={hasActiveFilters}
-          onReset={onReset}
-        >
-          {filters}
-        </FilterPanel>
+    // One row, so a filter chip appearing does not push the table down. On narrow
+    // screens the chips wrap onto their own line.
+    <div role="search" className="flex flex-wrap items-center gap-3 p-4 sm:p-5">
+      <div className="min-w-0 flex-1 basis-60 sm:max-w-sm sm:flex-none sm:basis-80">
+        {search}
       </div>
+      <FilterPanel
+        chipCount={chips.length}
+        hasActiveFilters={hasActiveFilters}
+        onReset={onReset}
+      >
+        {filters}
+      </FilterPanel>
 
+      {chips.length > 0 && (
+        <ul aria-label="Filters in use" className="contents">
+          {chips.map((chip) => (
+            <li
+              key={chip.id}
+              className="inline-flex items-center gap-1 rounded-full bg-tint py-1 pr-1 pl-3 text-xs font-semibold text-tint-ink"
+            >
+              {chip.label}
+              <button
+                type="button"
+                onClick={chip.onRemove}
+                aria-label={`Remove filter ${chip.label}`}
+                className="rounded-full p-1 transition-colors hover:bg-primary-500/20"
+              >
+                <X className="size-3" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {hasActiveFilters && (
-        <div className="flex flex-wrap items-center gap-2">
-          {chips.length > 0 && (
-            <ul aria-label="Filters in use" className="contents">
-              {chips.map((chip) => (
-                <li
-                  key={chip.id}
-                  className="inline-flex items-center gap-1 rounded-full bg-tint py-1 pr-1 pl-3 text-xs font-semibold text-tint-ink"
-                >
-                  {chip.label}
-                  <button
-                    type="button"
-                    onClick={chip.onRemove}
-                    aria-label={`Remove filter ${chip.label}`}
-                    className="rounded-full p-1 transition-colors hover:bg-primary-500/20"
-                  >
-                    <X className="size-3" aria-hidden />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Button variant="ghost" size="sm" onClick={onReset}>
-            <RotateCcw className="size-3.5" aria-hidden />
-            Reset all
-          </Button>
-        </div>
+        <Button variant="ghost" size="sm" onClick={onReset}>
+          <RotateCcw className="size-3.5" aria-hidden />
+          Reset all
+        </Button>
       )}
     </div>
   );
