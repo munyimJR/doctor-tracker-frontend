@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
-type ParamUpdates = Record<string, string | number | null | undefined>;
+export type ParamUpdates = Record<string, string | number | null | undefined>;
 
 function writeUrl(params: URLSearchParams) {
   const query = params.toString();

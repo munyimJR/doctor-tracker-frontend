@@ -8,7 +8,7 @@ import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/shared/search-input";
-import { TableToolbar, type FilterChip } from "@/components/shared/table-toolbar";
+import { TableToolbar } from "@/components/shared/table-toolbar";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -16,7 +16,8 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { PAGE_SIZE } from "@/config/pagination";
 import { OptionFilter } from "@/features/options/components/option-filter";
-import { useClampPage } from "@/hooks/use-clamp-page";
+import { useFilterChips } from "@/hooks/use-filter-chips";
+import { usePageNavigation } from "@/hooks/use-page-navigation";
 import { useTableSort } from "@/hooks/use-table-sort";
 import { readDate, readPage, useUrlParams } from "@/hooks/use-url-params";
 import { formatDate, formatRange, pluralize } from "@/lib/format";
@@ -136,49 +137,22 @@ export function DoctorsView() {
     to: readDate(searchParams, "to"),
     ...sorting.apiSort,
   };
-  const hasDateRange = Boolean(params.from || params.to);
-  const chips: FilterChip[] = [
-    ...(params.specialization
-      ? [
-          {
-            id: "specialization",
-            label: `Specialization: ${params.specialization}`,
-            onRemove: () => setParams({ specialization: null }),
-          },
-        ]
-      : []),
-    ...(params.hospital
-      ? [
-          {
-            id: "hospital",
-            label: `Hospital: ${params.hospital}`,
-            onRemove: () => setParams({ hospital: null }),
-          },
-        ]
-      : []),
-    ...(hasDateRange
-      ? [
-          {
-            id: "added",
-            label: `Added: ${formatRange(params.from, params.to)}`,
-            onRemove: () => setParams({ from: null, to: null }),
-          },
-        ]
-      : []),
-  ];
-  const hasActiveFilters = chips.length > 0 || Boolean(params.search);
-  const clearFilters = () =>
-    setParams({
-      search: null,
-      specialization: null,
-      hospital: null,
-      from: null,
-      to: null,
-    });
+  const { chips, hasActiveFilters, clearAll } = useFilterChips(
+    [
+      ["Specialization", params.specialization, "specialization"],
+      ["Hospital", params.hospital, "hospital"],
+      ["Added", formatRange(params.from, params.to), "from", "to"],
+    ],
+    params.search,
+    setParams,
+  );
 
   const { data, error, isPlaceholderData, refetch } = useDoctors(params);
-  const goToPage = (page: number) => setParams({ page });
-  useClampPage(isPlaceholderData ? undefined : data?.meta, params.page, goToPage);
+  const goToPage = usePageNavigation(
+    isPlaceholderData ? undefined : data?.meta,
+    params.page,
+    setParams,
+  );
 
   return (
     <>
@@ -197,7 +171,7 @@ export function DoctorsView() {
         <TableToolbar
           hasActiveFilters={hasActiveFilters}
           chips={chips}
-          onReset={clearFilters}
+          onReset={clearAll}
           search={
             <SearchInput
               label="Search doctors"

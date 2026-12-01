@@ -2,13 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useController, useForm, type Control } from "react-hook-form";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Drawer, DrawerBody, DrawerFooter } from "@/components/ui/drawer";
+import { Drawer, DrawerActions, DrawerBody } from "@/components/ui/drawer";
 import { Field, Input, Select } from "@/components/ui/form-controls";
 import { useDoctorOptions } from "@/features/doctors/hooks";
 import { useFormOptions } from "@/features/options/hooks";
-import { applyFieldErrors } from "@/lib/form-errors";
+import { saveCallbacks } from "@/lib/form-errors";
 import { useCreatePatient, useUpdatePatient } from "../hooks";
 import { GENDER_LABELS, STATUS_LABELS } from "../labels";
 import { patientSchema, type PatientInput } from "../schema";
@@ -83,16 +81,12 @@ function PatientForm({ patient, doctor, onClose }: PatientFormProps) {
   const isNewForDoctor = !patient && Boolean(doctor);
 
   const onSubmit = handleSubmit((values) => {
-    const callbacks = {
-      onSuccess: () => {
-        toast.success(patient ? "Changes saved." : `${values.name} was added.`);
-        onClose();
-      },
-      onError: (error: Error) => {
-        applyFieldErrors(error, setError, values);
-        toast.error(error.message);
-      },
-    };
+    const callbacks = saveCallbacks({
+      successMessage: patient ? "Changes saved." : `${values.name} was added.`,
+      onClose,
+      setError,
+      values,
+    });
     if (patient) updatePatient.mutate({ ...values, id: patient.id }, callbacks);
     else createPatient.mutate(values, callbacks);
   });
@@ -197,17 +191,11 @@ function PatientForm({ patient, doctor, onClose }: PatientFormProps) {
           </Field>
         </div>
       </DrawerBody>
-      <DrawerFooter>
-        <Button variant="secondary" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          isLoading={createPatient.isPending || updatePatient.isPending}
-        >
-          {patient ? "Save changes" : "Create patient"}
-        </Button>
-      </DrawerFooter>
+      <DrawerActions
+        onCancel={onClose}
+        submitLabel={patient ? "Save changes" : "Create patient"}
+        isPending={createPatient.isPending || updatePatient.isPending}
+      />
     </form>
   );
 }
