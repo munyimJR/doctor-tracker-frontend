@@ -29,8 +29,8 @@ export function DashboardView() {
   return (
     <>
       <PageHeader
-        title="Practice overview"
-        description="A clear view of your doctors, patients and practice growth."
+        title="Practice analytics"
+        description="Monitor patient registrations, doctor caseloads and clinical trends for the selected period."
       />
       <DashboardFilters
         params={params}
