@@ -1,9 +1,9 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ErrorState, Skeleton } from "@/components/ui/feedback";
-import { Select } from "@/components/ui/form-controls";
 import { cn } from "@/lib/cn";
 import { nextOrder, type ActiveSort, type SortOrder } from "@/lib/sorting";
+import { SortMenu } from "./sort-menu";
 
 /**
  * Below this screen width the table becomes a list of cards. A table needs about 1000px
@@ -64,7 +64,6 @@ export function DataTable<T>({
   sort,
   onSortChange,
 }: DataTableProps<T>) {
-  const sortMenuId = useId();
   const sortableColumns = columns.filter((column) => column.sortKey);
   const canSort = Boolean(sort && onSortChange && sortableColumns.length > 0);
   const totalWidth = columns.reduce((total, column) => total + column.width, 0);
@@ -188,30 +187,22 @@ export function DataTable<T>({
             CARDS_HIDDEN,
           )}
         >
-          <label htmlFor={sortMenuId} className="text-sm font-semibold whitespace-nowrap">
-            Sort by
-          </label>
-          <Select
-            id={sortMenuId}
-            className="min-w-0 flex-1"
-            value={`${sort.key}:${sort.order}`}
-            onChange={(event) => {
-              const [key, order] = event.target.value.split(":");
-              onSortChange(key, order === "desc" ? "desc" : "asc");
-            }}
-          >
-            {sortableColumns.flatMap((column) =>
-              (["asc", "desc"] as const).map((order) => (
-                <option
-                  key={`${column.sortKey}:${order}`}
-                  value={`${column.sortKey}:${order}`}
-                >
-                  {column.sortLabels?.[order] ??
-                    `${column.header} (${order === "asc" ? "A–Z" : "Z–A"})`}
-                </option>
-              )),
-            )}
-          </Select>
+          <span className="text-sm font-semibold whitespace-nowrap">Sort by</span>
+          <div className="min-w-0 flex-1">
+            <SortMenu
+              value={sort}
+              onChange={onSortChange}
+              choices={sortableColumns.flatMap((column) =>
+                (["asc", "desc"] as const).map((order) => ({
+                  key: column.sortKey as string,
+                  order,
+                  label:
+                    column.sortLabels?.[order] ??
+                    `${column.header} (${order === "asc" ? "A–Z" : "Z–A"})`,
+                })),
+              )}
+            />
+          </div>
         </div>
       )}
 
