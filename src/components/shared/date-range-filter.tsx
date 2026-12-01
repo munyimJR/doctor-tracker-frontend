@@ -6,6 +6,8 @@ type DateRangeFilterProps = {
   to?: string;
   onChange: (range: { from?: string; to?: string }) => void;
   className?: string;
+  /** "stacked" keeps the label above the dates at every width, for narrow panels. */
+  layout?: "inline" | "stacked";
 };
 
 const inputClasses =
@@ -18,11 +20,13 @@ export function DateRangeFilter({
   to,
   onChange,
   className,
+  layout = "inline",
 }: DateRangeFilterProps) {
   return (
     <fieldset
       className={cn(
-        "grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-line bg-surface px-3 py-2 focus-within:border-primary-500 focus-within:ring-3 focus-within:ring-tint sm:flex sm:h-10 sm:py-0",
+        "grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-line bg-surface px-3 py-2 focus-within:border-primary-500 focus-within:ring-3 focus-within:ring-tint",
+        layout === "inline" && "sm:flex sm:h-10 sm:py-0",
         className,
       )}
     >

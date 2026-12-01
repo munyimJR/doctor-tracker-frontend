@@ -1,12 +1,21 @@
-import type { ReactNode } from "react";
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
+import { useId, type ReactNode } from "react";
 import { ErrorState, Skeleton } from "@/components/ui/feedback";
+import { Select } from "@/components/ui/form-controls";
 import { cn } from "@/lib/cn";
+import { nextOrder, type ActiveSort, type SortOrder } from "@/lib/sorting";
 
 export type Column<T> = {
   id: string;
   header: string;
   cell: (row: T) => ReactNode;
   align?: "right";
+  /** The name the API sorts by. Columns without one cannot be sorted. */
+  sortKey?: string;
+  /** The direction used the first time the column is chosen. */
+  firstSortOrder?: SortOrder;
+  /** How the two directions read in the sort menu on small screens. */
+  sortLabels?: { asc: string; desc: string };
 };
 
 type DataTableProps<T> = {
@@ -22,6 +31,9 @@ type DataTableProps<T> = {
   /** True while newer data is loading and the previous rows are still shown. */
   isRefreshing?: boolean;
   skeletonRows?: number;
+  /** The column the rows are ordered by. Needed, with `onSortChange`, for sorting. */
+  sort?: ActiveSort;
+  onSortChange?: (key: string, order: SortOrder) => void;
 };
 
 /** Table with built-in loading, error, empty and mobile states. */
@@ -36,7 +48,13 @@ export function DataTable<T>({
   onRetry,
   isRefreshing = false,
   skeletonRows = 6,
+  sort,
+  onSortChange,
 }: DataTableProps<T>) {
+  const sortMenuId = useId();
+  const sortableColumns = columns.filter((column) => column.sortKey);
+  const canSort = Boolean(sort && onSortChange && sortableColumns.length > 0);
+
   if (errorMessage) return <ErrorState message={errorMessage} onRetry={onRetry} />;
 
   if (!rows) {
@@ -62,18 +80,58 @@ export function DataTable<T>({
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr className="border-y border-line bg-canvas">
-              {columns.map((column) => (
-                <th
-                  key={column.id}
-                  scope="col"
-                  className={cn(
-                    "px-5 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase",
-                    column.align === "right" && "text-right",
-                  )}
-                >
-                  {column.header}
-                </th>
-              ))}
+              {columns.map((column) => {
+                const { sortKey } = column;
+                const isActive = canSort && sortKey === sort?.key;
+                return (
+                  <th
+                    key={column.id}
+                    scope="col"
+                    aria-sort={
+                      sortKey && canSort
+                        ? isActive
+                          ? sort?.order === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                        : undefined
+                    }
+                    className={cn(
+                      "px-5 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase",
+                      column.align === "right" && "text-right",
+                    )}
+                  >
+                    {sortKey && canSort && sort && onSortChange ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSortChange(
+                            sortKey,
+                            nextOrder(sortKey, sort, column.firstSortOrder),
+                          )
+                        }
+                        className={cn(
+                          "-mx-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 tracking-wide uppercase transition-colors hover:bg-muted hover:text-ink",
+                          isActive && "text-ink",
+                        )}
+                      >
+                        {column.header}
+                        {isActive ? (
+                          sort.order === "asc" ? (
+                            <ArrowUp className="size-3.5" aria-hidden />
+                          ) : (
+                            <ArrowDown className="size-3.5" aria-hidden />
+                          )
+                        ) : (
+                          <ChevronsUpDown className="size-3.5 opacity-50" aria-hidden />
+                        )}
+                      </button>
+                    ) : (
+                      column.header
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -95,6 +153,35 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
+
+      {canSort && sort && onSortChange && (
+        <div className="flex items-center gap-3 border-t border-line px-4 py-3 lg:hidden">
+          <label htmlFor={sortMenuId} className="text-sm font-semibold whitespace-nowrap">
+            Sort by
+          </label>
+          <Select
+            id={sortMenuId}
+            className="min-w-0 flex-1"
+            value={`${sort.key}:${sort.order}`}
+            onChange={(event) => {
+              const [key, order] = event.target.value.split(":");
+              onSortChange(key, order === "desc" ? "desc" : "asc");
+            }}
+          >
+            {sortableColumns.flatMap((column) =>
+              (["asc", "desc"] as const).map((order) => (
+                <option
+                  key={`${column.sortKey}:${order}`}
+                  value={`${column.sortKey}:${order}`}
+                >
+                  {column.sortLabels?.[order] ??
+                    `${column.header} (${order === "asc" ? "A–Z" : "Z–A"})`}
+                </option>
+              )),
+            )}
+          </Select>
+        </div>
+      )}
 
       <ul
         aria-label={caption}

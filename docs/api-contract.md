@@ -78,13 +78,25 @@ type Patient = {
 
 All lists accept `page` (default 1), `limit` (default 10, max 100), `search`,
 `from` and `to` (`YYYY-MM-DD`, inclusive calendar days in the practice's time zone,
-on `createdAt`). Newest records come first. Search matches the beginning of words, so
+on `createdAt`). Search matches the beginning of words, so
 "rah" finds "Rahman" but "hman" does not.
 
 | List     | `search` matches   | Extra filters                     |
 | -------- | ------------------ | --------------------------------- |
 | Doctors  | name, email        | `specialization`, `hospital`      |
 | Patients | name, patient code | `condition`, `status`, `doctorId` |
+
+### Sorting
+
+`sort` names a column and `order` is `asc` (default) or `desc`. Without `sort`, the
+newest records come first. Any other column is refused with `400`.
+
+| List     | `sort` accepts                                    |
+| -------- | ------------------------------------------------- |
+| Doctors  | `name`, `specialization`, `hospital`, `createdAt` |
+| Patients | `name`, `age`, `condition`, `status`, `createdAt` |
+
+The doctor profile's patient list accepts the same patient columns.
 
 ## Dashboard
 

@@ -22,9 +22,14 @@ sleeps when idle, so the first request after a pause can take about a minute.
 - **Sign in** with an httpOnly session cookie and protected routes
 - **Dashboard** with date ranges, daily, weekly or monthly grouping, a registration
   trend, patient status, top conditions, specializations and patients per doctor
-- **Doctors:** create, search, filter by specialization, hospital and date, paginate
+- **Doctors:** create, search, sort by name, specialization, hospital or date, filter
+  by specialization, hospital and date, paginate
 - **Doctor profile:** that doctor's patients, with add, edit and delete
-- **Patients:** search, filter by condition, status, doctor and date, edit and delete
+- **Patients:** search, sort by name, age, condition, status or date, filter by
+  condition, status, doctor and date, edit and delete
+- **Tables:** click a column heading to sort, open the **Filter** panel to narrow the
+  list, and remove any filter with its chip. On phones a "Sort by" menu replaces the
+  headings. Sorting and filters live in the URL, so a view can be shared
 - Responsive layouts, with loading, empty, error and confirmation states
 - **Light and dark theme** with a switch at the top right. The app opens in the light
   theme and remembers a visitor's choice, without a flash on reload
@@ -34,7 +39,7 @@ sleeps when idle, so the first request after a pause can take about a minute.
 | Area                 | Choice                                                        |
 | -------------------- | ------------------------------------------------------------- |
 | Framework            | Next.js 16 (App Router), React 19, TypeScript, React Compiler |
-| Styling              | Tailwind CSS 4, Radix UI dialogs, Lucide icons                |
+| Styling              | Tailwind CSS 4, Radix UI dialogs and popover, Lucide icons    |
 | Server data          | TanStack Query                                                |
 | Forms and validation | React Hook Form, Zod                                          |
 | Charts               | Recharts                                                      |
@@ -92,8 +97,8 @@ flowchart LR
 ```
 
 1. `src/proxy.ts` redirects visitors without a session cookie to the sign-in page.
-2. A page renders its feature view. The view reads search, filters and the page number
-   from the URL.
+2. A page renders its feature view. The view reads search, filters, sorting and the
+   page number from the URL.
 3. A TanStack Query hook calls the feature's API function, which goes through the
    single `fetch` wrapper in `src/lib/api-client.ts`.
 4. Next.js forwards `/api/*` to the Express API, which verifies the session, validates
@@ -129,7 +134,7 @@ Almost all state here is a copy of server data. A store such as Redux would need
 hand-written code for loading flags, caching, cancellation and refetching. TanStack
 Query provides these, so the app only declares what to fetch and what to invalidate.
 
-- Search, filters and page numbers live in the URL. A filtered list survives a refresh
+- Search, filters, sorting and page numbers live in the URL. A filtered list survives a refresh
   and can be shared, and there is no second copy to keep in sync.
 - The previous page stays visible while the next one loads, which avoids layout jumps.
 - Search is debounced inside its own input, so typing does not re-render the table or
@@ -179,17 +184,22 @@ command.
 
 ### Desktop
 
-|                                                                 |                                                                  |
-| --------------------------------------------------------------- | ---------------------------------------------------------------- |
-| ![Sign in](docs/screenshots/desktop-login.jpg)                  | ![Doctors](docs/screenshots/desktop-doctors.jpg)                 |
-| **Sign in:** protected portal, clear error and expiry messages  | **Doctors:** search, filters, pagination, add doctor             |
-| ![Doctor profile](docs/screenshots/desktop-doctor-profile.jpg)  | ![Patients](docs/screenshots/desktop-patients.jpg)               |
-| **Doctor profile:** assigned patients with add, edit and delete | **Patients:** search, condition, status, doctor and date filters |
+|                                                                 |                                                            |
+| --------------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Sign in](docs/screenshots/desktop-login.jpg)                  | ![Doctors](docs/screenshots/desktop-doctors.jpg)           |
+| **Sign in:** protected portal, clear error and expiry messages  | **Doctors:** sortable columns, search, filters, add doctor |
+| ![Doctor profile](docs/screenshots/desktop-doctor-profile.jpg)  | ![Patients](docs/screenshots/desktop-patients.jpg)         |
+| **Doctor profile:** assigned patients with add, edit and delete | **Patients:** sort, search, filter chips, edit and delete  |
 
 ![Dashboard](docs/screenshots/desktop-dashboard.jpg)
 
 **Dashboard:** totals, date range, registrations over time, patient status, top
 conditions, specializations and caseloads, all aggregated by the database.
+
+![Filter panel](docs/screenshots/desktop-filter-panel.jpg)
+
+**Filter panel:** a Filter button opens the fields, and every filter in use shows as a
+chip that can be removed on its own.
 
 ![Edit patient](docs/screenshots/desktop-edit-patient.jpg)
 

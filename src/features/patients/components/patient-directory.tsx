@@ -6,9 +6,13 @@ import { useCallback, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
-import { FilterBar } from "@/components/shared/filter-bar";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/shared/search-input";
+import {
+  FilterField,
+  TableToolbar,
+  type FilterChip,
+} from "@/components/shared/table-toolbar";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/feedback";
@@ -17,11 +21,17 @@ import { PAGE_SIZE } from "@/config/pagination";
 import { useDoctorOptions } from "@/features/doctors/hooks";
 import { useFormOptions } from "@/features/options/hooks";
 import { useClampPage } from "@/hooks/use-clamp-page";
+import { useTableSort } from "@/hooks/use-table-sort";
 import { readDate, readPage, useUrlParams } from "@/hooks/use-url-params";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatRange } from "@/lib/format";
 import { useDeletePatient, usePatients } from "../hooks";
 import { STATUS_LABELS } from "../labels";
-import { PATIENT_STATUSES, type Patient } from "../types";
+import {
+  PATIENT_SORT_FIELDS,
+  PATIENT_STATUSES,
+  type Patient,
+  type PatientStatus,
+} from "../types";
 import { PatientActions, PatientName, StatusBadge } from "./patient-cells";
 import { PatientFormDrawer, type DoctorReference } from "./patient-form-drawer";
 
@@ -37,7 +47,10 @@ type PatientDirectoryProps = {
 
 /** Patient list with search, filters, pagination, add, edit and delete. */
 export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps) {
-  const { searchParams, setParams, resetParams } = useUrlParams();
+  const { searchParams, setParams } = useUrlParams();
+  const sorting = useTableSort(searchParams, setParams, PATIENT_SORT_FIELDS);
+  // Only the chip for the chosen doctor needs their name; a doctor's own page has none.
+  const { data: doctorOptions } = useDoctorOptions(!doctor);
   const { conditions } = useFormOptions();
   const [form, setForm] = useState<FormState>(null);
   const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
@@ -51,11 +64,63 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     from: readDate(searchParams, "from"),
     to: readDate(searchParams, "to"),
   };
-  const hasActiveFilters = Object.values(filters).some(Boolean);
+  const chosenDoctor = doctorOptions?.find((option) => option.id === filters.doctorId);
+  const statusLabel = filters.status
+    ? (STATUS_LABELS[filters.status as PatientStatus] ?? filters.status)
+    : "";
+  const chips: FilterChip[] = [
+    ...(filters.condition
+      ? [
+          {
+            id: "condition",
+            label: `Condition: ${filters.condition}`,
+            onRemove: () => setParams({ condition: null }),
+          },
+        ]
+      : []),
+    ...(filters.status
+      ? [
+          {
+            id: "status",
+            label: `Status: ${statusLabel}`,
+            onRemove: () => setParams({ status: null }),
+          },
+        ]
+      : []),
+    ...(filters.doctorId
+      ? [
+          {
+            id: "doctor",
+            label: `Doctor: ${chosenDoctor?.name ?? "Selected doctor"}`,
+            onRemove: () => setParams({ doctorId: null }),
+          },
+        ]
+      : []),
+    ...(filters.from || filters.to
+      ? [
+          {
+            id: "registered",
+            label: `Registered: ${formatRange(filters.from, filters.to)}`,
+            onRemove: () => setParams({ from: null, to: null }),
+          },
+        ]
+      : []),
+  ];
+  const hasActiveFilters = chips.length > 0 || Boolean(filters.search);
+  const clearFilters = () =>
+    setParams({
+      search: null,
+      condition: null,
+      status: null,
+      doctorId: null,
+      from: null,
+      to: null,
+    });
   const page = readPage(searchParams);
 
   const { data, error, isPlaceholderData, refetch } = usePatients({
     ...filters,
+    ...sorting.apiSort,
     doctorId: doctor?.id ?? filters.doctorId,
     page,
     limit: PAGE_SIZE,
@@ -72,8 +137,25 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
   );
 
   const columns: Column<Patient>[] = [
-    { id: "patient", header: "Patient", cell: (p) => <PatientName patient={p} /> },
-    { id: "condition", header: "Condition", cell: (p) => p.condition },
+    {
+      id: "patient",
+      header: "Patient",
+      sortKey: "name",
+      cell: (p) => <PatientName patient={p} hideAge />,
+    },
+    {
+      id: "age",
+      header: "Age",
+      sortKey: "age",
+      sortLabels: { asc: "Age (youngest first)", desc: "Age (oldest first)" },
+      cell: (p) => p.age,
+    },
+    {
+      id: "condition",
+      header: "Condition",
+      sortKey: "condition",
+      cell: (p) => p.condition,
+    },
     ...(doctor
       ? []
       : [
@@ -90,9 +172,17 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     {
       id: "registered",
       header: "Registered",
+      sortKey: "createdAt",
+      firstSortOrder: "desc",
+      sortLabels: { asc: "Registered (oldest first)", desc: "Registered (newest first)" },
       cell: (p) => <span className="whitespace-nowrap">{formatDate(p.createdAt)}</span>,
     },
-    { id: "status", header: "Status", cell: (p) => <StatusBadge status={p.status} /> },
+    {
+      id: "status",
+      header: "Status",
+      sortKey: "status",
+      cell: (p) => <StatusBadge status={p.status} />,
+    },
     { id: "actions", header: "Actions", align: "right", cell: actions },
   ];
 
@@ -112,52 +202,64 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
       {renderHeader(() => setForm({}))}
 
       <Card className="overflow-hidden">
-        <FilterBar hasActiveFilters={hasActiveFilters} onReset={resetParams}>
-          <SearchInput
-            className="w-full xl:w-64"
-            label="Search patients"
-            placeholder="Search name or patient ID"
-            value={filters.search ?? ""}
-            onSearch={(search) => setParams({ search })}
-          />
-          <Select
-            className="w-full sm:w-48"
-            aria-label="Condition"
-            value={filters.condition ?? ""}
-            onChange={(event) => setParams({ condition: event.target.value })}
-          >
-            <option value="">All conditions</option>
-            {conditions.map((condition) => (
-              <option key={condition}>{condition}</option>
-            ))}
-          </Select>
-          <Select
-            className="w-full sm:w-44"
-            aria-label="Status"
-            value={filters.status ?? ""}
-            onChange={(event) => setParams({ status: event.target.value })}
-          >
-            <option value="">All statuses</option>
-            {PATIENT_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {STATUS_LABELS[status]}
-              </option>
-            ))}
-          </Select>
-          {!doctor && (
-            <DoctorFilter
-              value={filters.doctorId ?? ""}
-              onChange={(doctorId) => setParams({ doctorId })}
+        <TableToolbar
+          hasActiveFilters={hasActiveFilters}
+          chips={chips}
+          onReset={clearFilters}
+          search={
+            <SearchInput
+              label="Search patients"
+              placeholder="Search name or patient ID"
+              value={filters.search ?? ""}
+              onSearch={(search) => setParams({ search })}
             />
-          )}
-          <DateRangeFilter
-            className="w-full sm:w-auto"
-            legend="Registered"
-            from={filters.from}
-            to={filters.to}
-            onChange={setParams}
-          />
-        </FilterBar>
+          }
+          filters={
+            <>
+              <FilterField label="Condition">
+                <Select
+                  aria-label="Condition"
+                  value={filters.condition ?? ""}
+                  onChange={(event) => setParams({ condition: event.target.value })}
+                >
+                  <option value="">All conditions</option>
+                  {conditions.map((condition) => (
+                    <option key={condition}>{condition}</option>
+                  ))}
+                </Select>
+              </FilterField>
+              <FilterField label="Status">
+                <Select
+                  aria-label="Status"
+                  value={filters.status ?? ""}
+                  onChange={(event) => setParams({ status: event.target.value })}
+                >
+                  <option value="">All statuses</option>
+                  {PATIENT_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {STATUS_LABELS[status]}
+                    </option>
+                  ))}
+                </Select>
+              </FilterField>
+              {!doctor && (
+                <FilterField label="Doctor">
+                  <DoctorFilter
+                    value={filters.doctorId ?? ""}
+                    onChange={(doctorId) => setParams({ doctorId })}
+                  />
+                </FilterField>
+              )}
+              <DateRangeFilter
+                layout="stacked"
+                legend="Registered"
+                from={filters.from}
+                to={filters.to}
+                onChange={setParams}
+              />
+            </>
+          }
+        />
 
         <DataTable
           caption="Patients"
@@ -181,6 +283,8 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
             </article>
           )}
           isRefreshing={isPlaceholderData}
+          sort={sorting.active}
+          onSortChange={sorting.change}
           errorMessage={error?.message}
           onRetry={() => refetch()}
           emptyState={
@@ -232,7 +336,6 @@ function DoctorFilter({
 
   return (
     <Select
-      className="w-full sm:w-52"
       aria-label="Doctor"
       value={value}
       onChange={(event) => onChange(event.target.value)}

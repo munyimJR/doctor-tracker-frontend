@@ -33,8 +33,10 @@ export function useDoctor(id: string) {
   });
 }
 
-export function useDoctorOptions() {
+/** `enabled` is false where the options are not needed, so no request is sent. */
+export function useDoctorOptions(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: doctorKeys.options,
     queryFn: ({ signal }) => doctorsApi.options(signal),
     select: (response) => response.data,

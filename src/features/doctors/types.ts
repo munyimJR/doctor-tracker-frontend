@@ -12,7 +12,16 @@ export type Doctor = {
 
 export type DoctorOption = Pick<Doctor, "id" | "name" | "specialization">;
 
+export const DOCTOR_SORT_FIELDS = [
+  "name",
+  "specialization",
+  "hospital",
+  "createdAt",
+] as const;
+
 export type DoctorListParams = {
+  sort?: (typeof DOCTOR_SORT_FIELDS)[number];
+  order?: "asc" | "desc";
   page: number;
   limit: number;
   search?: string;
