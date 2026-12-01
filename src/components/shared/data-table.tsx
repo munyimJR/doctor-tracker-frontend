@@ -5,8 +5,12 @@ import { Select } from "@/components/ui/form-controls";
 import { cn } from "@/lib/cn";
 import { nextOrder, type ActiveSort, type SortOrder } from "@/lib/sorting";
 
-/** The least width, in rem, of the column that has no fixed width. */
-const FLEXIBLE_COLUMN_MIN_REM = 12;
+/**
+ * Below this screen width the table becomes a list of cards. A table needs about 1000px
+ * beside the sidebar for its columns and text to fit without scrolling sideways.
+ */
+const TABLE_VISIBLE = "min-[1360px]:block";
+const CARDS_HIDDEN = "min-[1360px]:hidden";
 
 export type Column<T> = {
   id: string;
@@ -14,10 +18,11 @@ export type Column<T> = {
   cell: (row: T) => ReactNode;
   align?: "right";
   /**
-   * Fixed width in rem. Every column but one should have one, so column positions do
-   * not move when the rows change. The column without a width takes the space left.
+   * Share of the table, written in rem. The least table width is the sum of all columns,
+   * and any extra space is divided in the same proportions, so column positions depend
+   * only on the screen size, never on the rows being shown.
    */
-  width?: number;
+  width: number;
   /** The name the API sorts by. Columns without one cannot be sorted. */
   sortKey?: string;
   /** The direction used the first time the column is chosen. */
@@ -62,9 +67,7 @@ export function DataTable<T>({
   const sortMenuId = useId();
   const sortableColumns = columns.filter((column) => column.sortKey);
   const canSort = Boolean(sort && onSortChange && sortableColumns.length > 0);
-  const tableMinWidth =
-    columns.reduce((total, column) => total + (column.width ?? 0), 0) +
-    FLEXIBLE_COLUMN_MIN_REM;
+  const totalWidth = columns.reduce((total, column) => total + column.width, 0);
 
   if (errorMessage) return <ErrorState message={errorMessage} onRetry={onRetry} />;
 
@@ -86,14 +89,22 @@ export function DataTable<T>({
       aria-busy={isRefreshing}
       className={cn("transition-opacity", isRefreshing && "opacity-60")}
     >
-      <div className="hidden overflow-x-auto lg:block">
+      <div className={cn("hidden overflow-x-auto", TABLE_VISIBLE)}>
         {/* Fixed layout: widths come from the headings, not from the rows' content,
             so sorting or filtering never makes the columns jump. */}
         <table
           className="w-full table-fixed text-left text-sm"
-          style={{ minWidth: `${tableMinWidth}rem` }}
+          style={{ minWidth: `${totalWidth}rem` }}
         >
           <caption className="sr-only">{caption}</caption>
+          <colgroup>
+            {columns.map((column) => (
+              <col
+                key={column.id}
+                style={{ width: `${(column.width / totalWidth) * 100}%` }}
+              />
+            ))}
+          </colgroup>
           <thead>
             <tr className="border-y border-line bg-canvas">
               {columns.map((column) => {
@@ -103,7 +114,6 @@ export function DataTable<T>({
                   <th
                     key={column.id}
                     scope="col"
-                    style={column.width ? { width: `${column.width}rem` } : undefined}
                     aria-sort={
                       sortKey && canSort
                         ? isActive
@@ -114,7 +124,7 @@ export function DataTable<T>({
                         : undefined
                     }
                     className={cn(
-                      "px-5 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase",
+                      "px-4 py-3 text-xs font-semibold tracking-wide text-ink-soft uppercase",
                       column.align === "right" && "text-right",
                     )}
                   >
@@ -158,7 +168,7 @@ export function DataTable<T>({
                   <td
                     key={column.id}
                     className={cn(
-                      "px-5 py-3.5 align-middle",
+                      "px-4 py-3.5 align-middle",
                       column.align === "right" && "text-right",
                     )}
                   >
@@ -172,7 +182,12 @@ export function DataTable<T>({
       </div>
 
       {canSort && sort && onSortChange && (
-        <div className="flex items-center gap-3 border-t border-line px-4 py-3 lg:hidden">
+        <div
+          className={cn(
+            "flex items-center gap-3 border-t border-line px-4 py-3",
+            CARDS_HIDDEN,
+          )}
+        >
           <label htmlFor={sortMenuId} className="text-sm font-semibold whitespace-nowrap">
             Sort by
           </label>
@@ -202,7 +217,7 @@ export function DataTable<T>({
 
       <ul
         aria-label={caption}
-        className="divide-y divide-line border-t border-line lg:hidden"
+        className={cn("divide-y divide-line border-t border-line", CARDS_HIDDEN)}
       >
         {rows.map((row) => (
           <li key={getRowId(row)} className="p-4">

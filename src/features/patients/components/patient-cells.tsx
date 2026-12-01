@@ -2,12 +2,16 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { GENDER_LABELS, STATUS_LABELS, STATUS_TONES } from "../labels";
 import type { Patient, PatientStatus } from "../types";
 
 type PatientNameProps = {
   patient: Patient;
-  /** The table has an Age column of its own, so it leaves the age out here. */
+  /**
+   * Used in the table, which has an Age column of its own and keeps every row to one
+   * line. Without it (a card on a phone), long text wraps instead of being cut.
+   */
   hideAge?: boolean;
 };
 
@@ -16,8 +20,10 @@ export function PatientName({ patient, hideAge = false }: PatientNameProps) {
     <div className="flex min-w-0 items-center gap-3">
       <Avatar name={patient.name} />
       <div className="min-w-0">
-        <p className="truncate font-semibold">{patient.name}</p>
-        <p className="text-xs whitespace-nowrap text-ink-soft">
+        <p className={cn("font-semibold", hideAge ? "truncate" : "break-words")}>
+          {patient.name}
+        </p>
+        <p className={cn("text-xs text-ink-soft", hideAge && "truncate")}>
           {patient.code} · {hideAge ? "" : `${patient.age} yrs · `}
           {GENDER_LABELS[patient.gender]}
         </p>

@@ -66,7 +66,7 @@ function SegmentedControl({ label, options }: SegmentedControlProps) {
     <div
       role="group"
       aria-label={label}
-      className="flex h-10 max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-line bg-surface p-1"
+      className="flex h-10 max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-line bg-surface p-1 sm:gap-1"
     >
       {options.map((option) => (
         <button
@@ -76,7 +76,7 @@ function SegmentedControl({ label, options }: SegmentedControlProps) {
           disabled={option.isDisabled}
           onClick={option.onSelect}
           className={cn(
-            "h-full rounded-md px-3 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-40",
+            "h-full rounded-md px-2.5 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-40 sm:px-3",
             option.isActive
               ? "bg-primary-500 text-white"
               : "text-ink-soft hover:bg-muted hover:text-ink",

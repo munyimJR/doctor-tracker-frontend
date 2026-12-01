@@ -77,7 +77,7 @@ export function DoctorProfileView({ doctorId }: { doctorId: string }) {
 
 function ProfileCard({ doctor }: { doctor: Doctor }) {
   return (
-    <Card className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+    <Card className="grid gap-6 p-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       <div className="flex items-center gap-4">
         <Avatar name={doctor.name} className="size-16 text-lg" />
         <div className="min-w-0">
@@ -89,7 +89,7 @@ function ProfileCard({ doctor }: { doctor: Doctor }) {
         </div>
       </div>
 
-      <dl className="grid gap-4 border-line sm:grid-cols-2 lg:border-l lg:pl-6">
+      <dl className="grid gap-4 border-line sm:grid-cols-2 xl:border-l xl:pl-6">
         <Detail label="Hospital">{doctor.hospital}</Detail>
         <Detail label="Phone">
           <a href={`tel:${doctor.phone}`} className="hover:text-link">

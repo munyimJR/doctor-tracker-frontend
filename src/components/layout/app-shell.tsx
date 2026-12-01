@@ -31,7 +31,7 @@ export function AppShell({ account, children }: AppShellProps) {
         <SidebarContent account={account} />
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6 2xl:px-8">
         <Dialog.Root open={isMenuOpen} onOpenChange={setIsMenuOpen}>
           <Dialog.Trigger asChild>
             <Button
@@ -68,7 +68,7 @@ export function AppShell({ account, children }: AppShellProps) {
         <ThemeToggle className="ml-auto" />
       </header>
 
-      <main id="main-content" className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <main id="main-content" className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 2xl:p-8">
         {children}
       </main>
     </div>
