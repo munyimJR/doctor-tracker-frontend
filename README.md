@@ -4,7 +4,9 @@ Doctor Tracker is a secure administrative web application for medical practices.
 administrator can manage doctors and their patients from one workspace, find any
 record with search, filters and pagination, and follow the growth of the practice on
 a dashboard of totals, trends and caseloads. This repository holds the Next.js client.
-It talks to a separate Node.js, Express and MongoDB API over REST.
+It talks to a separate
+[Node.js, Express and MongoDB API](https://github.com/munyimJR/doctor-tracker-backend)
+over REST.
 
 ## Features
 

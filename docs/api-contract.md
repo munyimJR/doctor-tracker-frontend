@@ -70,13 +70,16 @@ type Patient = {
 | GET    | `/patients`             | Paginated list                                             |
 | PATCH  | `/patients/:id`         | Any patient field, plus `doctorId` to reassign             |
 | DELETE | `/patients/:id`         | `204`                                                      |
+| GET    | `/health`               | Public status check                                        |
 | GET    | `/meta/options`         | `{ specializations, hospitals, conditions }`               |
 | GET    | `/dashboard/stats`      | Aggregated analytics                                       |
 
 ## List queries
 
 All lists accept `page` (default 1), `limit` (default 10, max 100), `search`,
-`from` and `to` (`YYYY-MM-DD`, inclusive, on `createdAt`). Newest records come first.
+`from` and `to` (`YYYY-MM-DD`, inclusive calendar days in the practice's time zone,
+on `createdAt`). Newest records come first. Search matches the beginning of words, so
+"rah" finds "Rahman" but "hman" does not. The development mock matches any part.
 
 | List     | `search` matches   | Extra filters                     |
 | -------- | ------------------ | --------------------------------- |
@@ -84,6 +87,8 @@ All lists accept `page` (default 1), `limit` (default 10, max 100), `search`,
 | Patients | name, patient code | `condition`, `status`, `doctorId` |
 
 ## Dashboard
+
+The range may cover up to five years.
 
 `GET /dashboard/stats?from=YYYY-MM-DD&to=YYYY-MM-DD&interval=day|week|month`
 
