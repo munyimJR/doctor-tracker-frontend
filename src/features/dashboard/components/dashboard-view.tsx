@@ -189,7 +189,7 @@ function DashboardContent({
           action={
             <Link
               href="/patients"
-              className="text-sm font-semibold text-primary-600 hover:text-primary-700"
+              className="text-sm font-semibold text-link hover:text-link-strong"
             >
               View all patients
             </Link>

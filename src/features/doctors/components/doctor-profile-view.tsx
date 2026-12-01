@@ -21,7 +21,7 @@ export function DoctorProfileView({ doctorId }: { doctorId: string }) {
     <>
       <Link
         href="/doctors"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-700"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-link hover:text-link-strong"
       >
         <ArrowLeft className="size-4" aria-hidden />
         Back to doctors
@@ -92,12 +92,12 @@ function ProfileCard({ doctor }: { doctor: Doctor }) {
       <dl className="grid gap-4 border-line sm:grid-cols-2 lg:border-l lg:pl-6">
         <Detail label="Hospital">{doctor.hospital}</Detail>
         <Detail label="Phone">
-          <a href={`tel:${doctor.phone}`} className="hover:text-primary-600">
+          <a href={`tel:${doctor.phone}`} className="hover:text-link">
             {doctor.phone}
           </a>
         </Detail>
         <Detail label="Email">
-          <a href={`mailto:${doctor.email}`} className="hover:text-primary-600">
+          <a href={`mailto:${doctor.email}`} className="hover:text-link">
             {doctor.email}
           </a>
         </Detail>

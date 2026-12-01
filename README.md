@@ -26,6 +26,8 @@ sleeps when idle, so the first request after a pause can take about a minute.
 - **Doctor profile:** that doctor's patients, with add, edit and delete
 - **Patients:** search, filter by condition, status, doctor and date, edit and delete
 - Responsive layouts, with loading, empty, error and confirmation states
+- **Light and dark theme** with a switch at the top right. It follows the system setting
+  on the first visit and remembers the choice afterwards, without a flash on reload
 
 ## Tech stack
 
@@ -192,6 +194,13 @@ conditions, specializations and caseloads, all aggregated by the database.
 ![Edit patient](docs/screenshots/desktop-edit-patient.jpg)
 
 **Edit patient:** a side panel with validation, so the list stays in view.
+
+### Dark theme
+
+![Dashboard in the dark theme](docs/screenshots/desktop-dashboard-dark.jpg)
+
+The same pages in the dark theme, from the switch at the top right. Only color values
+change; components keep using the same design tokens.
 
 ### Mobile
 

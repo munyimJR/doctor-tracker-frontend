@@ -16,7 +16,7 @@ export function TopDoctors({ doctors }: { doctors: TopDoctor[] }) {
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <Link
                 href={`/doctors/${doctor.id}`}
-                className="truncate font-semibold hover:text-primary-600"
+                className="truncate font-semibold hover:text-link"
               >
                 {doctor.name}
               </Link>

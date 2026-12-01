@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import { getInitials } from "@/lib/format";
 
 const palette = [
-  "bg-primary-100 text-primary-800",
+  "bg-tint text-tint-ink",
   "bg-info-soft text-info-ink",
   "bg-warning-soft text-warning-ink",
   "bg-success-soft text-success-ink",

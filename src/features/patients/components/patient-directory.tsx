@@ -81,7 +81,7 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
             id: "doctor",
             header: "Doctor",
             cell: (p: Patient) => (
-              <Link href={`/doctors/${p.doctor.id}`} className="hover:text-primary-600">
+              <Link href={`/doctors/${p.doctor.id}`} className="hover:text-link">
                 {p.doctor.name}
               </Link>
             ),
