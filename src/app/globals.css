@@ -143,6 +143,14 @@
   }
 }
 
+/* Switching theme is a quick crossfade of the whole page. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
