@@ -9,7 +9,7 @@ type DateRangeFilterProps = {
 };
 
 const inputClasses =
-  "min-w-0 flex-1 bg-transparent text-sm text-ink focus:outline-none cursor-pointer";
+  "w-full min-w-0 cursor-pointer bg-transparent text-sm text-ink focus:outline-none";
 
 /** "From – to" date range built on the browser's own calendar picker. */
 export function DateRangeFilter({
@@ -22,12 +22,12 @@ export function DateRangeFilter({
   return (
     <fieldset
       className={cn(
-        "flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:border-primary-500 focus-within:ring-3 focus-within:ring-primary-100",
+        "grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-line bg-surface px-3 py-2 focus-within:border-primary-500 focus-within:ring-3 focus-within:ring-primary-100 sm:flex sm:h-10 sm:py-0",
         className,
       )}
     >
       <legend className="sr-only">{legend}</legend>
-      <span className="text-xs font-semibold whitespace-nowrap text-ink-soft">
+      <span className="col-span-3 text-xs font-semibold whitespace-nowrap text-ink-soft">
         {legend}
       </span>
       <input

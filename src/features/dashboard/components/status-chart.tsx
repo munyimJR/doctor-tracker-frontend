@@ -1,34 +1,30 @@
 "use client";
 
 import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { STATUS_LABELS } from "@/features/patients/labels";
+import type { PatientStatus } from "@/features/patients/types";
 import { formatNumber, pluralize } from "@/lib/format";
-import type { NamedCount } from "../types";
+import type { DashboardStats } from "../types";
 import { TooltipCard } from "./chart-parts";
 
-/** Five named slices stay readable; the rest are grouped as "Other". */
-const SLICE_COLORS = [1, 2, 3, 4, 5].map((slot) => `var(--chart-${slot})`);
+/** A color belongs to a status, whatever its size or position. */
+const STATUS_COLORS: Record<PatientStatus, string> = {
+  stable: "var(--chart-1)",
+  follow_up: "var(--chart-2)",
+  under_treatment: "var(--chart-3)",
+};
 
-function toSlices(conditions: NamedCount[]) {
-  const slices = conditions.slice(0, SLICE_COLORS.length).map((condition, index) => ({
-    ...condition,
-    fill: SLICE_COLORS[index],
+export function StatusChart({ statuses }: { statuses: DashboardStats["statuses"] }) {
+  const slices = statuses.map(({ status, count }) => ({
+    name: STATUS_LABELS[status],
+    count,
+    fill: STATUS_COLORS[status],
   }));
-  const otherCount = conditions
-    .slice(SLICE_COLORS.length)
-    .reduce((sum, condition) => sum + condition.count, 0);
-
-  return otherCount > 0
-    ? [...slices, { name: "Other", count: otherCount, fill: "var(--chart-other)" }]
-    : slices;
-}
-
-export function ConditionsChart({ conditions }: { conditions: NamedCount[] }) {
-  const slices = toSlices(conditions);
   const total = slices.reduce((sum, slice) => sum + slice.count, 0);
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col 2xl:flex-row">
-      <div className="relative size-48 shrink-0" aria-hidden>
+    <div className="flex flex-col items-center gap-6">
+      <div className="relative size-48" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -64,7 +60,7 @@ export function ConditionsChart({ conditions }: { conditions: NamedCount[] }) {
       </div>
 
       {/* The legend carries the exact values, so color is never the only cue. */}
-      <ul className="w-full min-w-0 space-y-2.5">
+      <ul className="w-full space-y-2.5">
         {slices.map((slice) => (
           <li key={slice.name} className="flex items-center gap-2.5 text-sm">
             <span
@@ -72,10 +68,10 @@ export function ConditionsChart({ conditions }: { conditions: NamedCount[] }) {
               style={{ background: slice.fill }}
               aria-hidden
             />
-            <span className="min-w-0 flex-1 truncate">{slice.name}</span>
+            <span className="flex-1">{slice.name}</span>
             <span className="font-semibold">{formatNumber(slice.count)}</span>
             <span className="w-10 text-right text-xs text-ink-soft">
-              {Math.round((slice.count / total) * 100)}%
+              {total > 0 ? Math.round((slice.count / total) * 100) : 0}%
             </span>
           </li>
         ))}

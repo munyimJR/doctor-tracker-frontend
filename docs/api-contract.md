@@ -98,6 +98,8 @@ type DashboardStats = {
   };
   // One entry per interval, including empty ones. `period` is its first day.
   patientsOverTime: { period: string; count: number }[];
+  // Patients registered in the range, grouped by their current status.
+  statuses: { status: Patient["status"]; count: number }[];
   conditions: { name: string; count: number }[]; // inside the range, largest first
   topDoctors: {
     id: string;

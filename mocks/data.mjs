@@ -22,6 +22,23 @@ export const HOSPITALS = [
 
 export const STATUSES = ["under_treatment", "stable", "follow_up"];
 
+/** Repeated entries make some fields more common than others. */
+const SPECIALIZATION_MIX = [
+  "Cardiology",
+  "General Medicine",
+  "Neurology",
+  "Cardiology",
+  "Pediatrics",
+  "General Medicine",
+  "Orthopedics",
+  "Cardiology",
+  "Dermatology",
+  "Endocrinology",
+  "General Medicine",
+  "Pulmonology",
+  "Pediatrics",
+];
+
 const FEMALE_NAMES = [
   "Farhana",
   "Nusrat",
@@ -83,8 +100,6 @@ export function createDatabase({ doctorCount = 48, patientCount = 1248 } = {}) {
       new Date(Date.now() - random() ** bias * maxDays * DAY_MS).toISOString(),
     ).sort();
 
-  const specializationNames = Object.keys(SPECIALIZATIONS);
-
   const doctors = oldestFirst(doctorCount, 540, 1).map((createdAt, index) => {
     const first = pick(random() < 0.5 ? FEMALE_NAMES : MALE_NAMES);
     const last = pick(LAST_NAMES);
@@ -92,7 +107,7 @@ export function createDatabase({ doctorCount = 48, patientCount = 1248 } = {}) {
       id: `doc_${index + 1}`,
       code: code("DR", index + 1),
       name: `Dr. ${first} ${last}`,
-      specialization: specializationNames[index % specializationNames.length],
+      specialization: SPECIALIZATION_MIX[index % SPECIALIZATION_MIX.length],
       hospital: pick(HOSPITALS),
       phone: phone(),
       email: `${first}.${last}${index + 1}@example.com`.toLowerCase(),
