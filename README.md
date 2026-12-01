@@ -25,6 +25,7 @@ It talks to a separate Node.js, Express and MongoDB API over REST.
 | Server data          | TanStack Query                                                |
 | Forms and validation | React Hook Form, Zod                                          |
 | Charts               | Recharts                                                      |
+| Animation            | react-countup                                                 |
 
 ## Setup guide
 

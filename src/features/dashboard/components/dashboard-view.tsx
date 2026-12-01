@@ -76,25 +76,25 @@ function DashboardContent({
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="Total doctors"
-          value={formatNumber(totals.doctors)}
+          value={totals.doctors}
           note={`${formatNumber(totals.newDoctors)} added in this period`}
           icon={Stethoscope}
         />
         <StatCard
           label="Total patients"
-          value={formatNumber(totals.patients)}
+          value={totals.patients}
           note="All registered patients"
           icon={Users}
         />
         <StatCard
           label="New patients"
-          value={formatNumber(totals.newPatients)}
+          value={totals.newPatients}
           note="Registered in this period"
           icon={UserPlus}
         />
         <StatCard
           label="Patients per doctor"
-          value={formatNumber(totals.averagePatientsPerDoctor)}
+          value={totals.averagePatientsPerDoctor}
           note="Average caseload"
           icon={Activity}
         />
