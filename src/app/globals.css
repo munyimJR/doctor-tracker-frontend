@@ -60,15 +60,12 @@
 
 /*
  * Chart colors, checked for color-blind separation and 3:1 contrast on white.
- * The slot order is part of that check, so keep it.
+ * Re-validate before changing a value.
  */
 :root {
   --chart-1: #0b8f7c;
   --chart-2: #d2761a;
   --chart-3: #4a6fd0;
-  --chart-4: #c2417a;
-  --chart-5: #8a6fd8;
-  --chart-other: #acb5bb;
 }
 
 @theme inline {

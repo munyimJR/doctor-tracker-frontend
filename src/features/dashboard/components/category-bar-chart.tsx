@@ -7,7 +7,16 @@ import { AXIS_PROPS, ScreenReaderTable, TooltipCard } from "./chart-parts";
 
 const ROW_HEIGHT = 36;
 
-export function SpecializationChart({ data }: { data: NamedCount[] }) {
+type CategoryBarChartProps = {
+  /** Describes the data for screen readers. */
+  caption: string;
+  data: NamedCount[];
+  /** Singular noun shown in the tooltip, such as "doctor". */
+  unit: string;
+};
+
+/** Horizontal bars, which leave room to read long category names. */
+export function CategoryBarChart({ caption, data, unit }: CategoryBarChartProps) {
   return (
     <>
       <div style={{ height: data.length * ROW_HEIGHT }} aria-hidden>
@@ -18,14 +27,14 @@ export function SpecializationChart({ data }: { data: NamedCount[] }) {
             margin={{ top: 0, right: 32, bottom: 0, left: 0 }}
           >
             <XAxis type="number" hide />
-            <YAxis type="category" dataKey="name" width={128} {...AXIS_PROPS} />
+            <YAxis type="category" dataKey="name" width={148} {...AXIS_PROPS} />
             <Tooltip
               cursor={{ fill: "var(--color-canvas)" }}
               content={({ active, payload, label }) =>
                 active && payload?.length ? (
                   <TooltipCard
                     title={String(label)}
-                    value={pluralize(Number(payload[0].value), "doctor")}
+                    value={pluralize(Number(payload[0].value), unit)}
                   />
                 ) : null
               }
@@ -41,7 +50,7 @@ export function SpecializationChart({ data }: { data: NamedCount[] }) {
         </ResponsiveContainer>
       </div>
       <ScreenReaderTable
-        caption="Doctors by specialization"
+        caption={caption}
         rows={data.map((item) => ({ label: item.name, value: item.count }))}
       />
     </>

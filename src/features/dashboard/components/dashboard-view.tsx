@@ -11,13 +11,13 @@ import { formatDate, formatNumber, pluralize } from "@/lib/format";
 import { readDashboardParams } from "../date-range";
 import { useDashboardStats } from "../hooks";
 import type { DashboardParams, DashboardStats } from "../types";
-import { ConditionsChart } from "./conditions-chart";
+import { CategoryBarChart } from "./category-bar-chart";
 import { DashboardFilters } from "./dashboard-filters";
 import { DashboardSkeleton } from "./dashboard-skeleton";
 import { PatientsTrendChart } from "./patients-trend-chart";
 import { RecentPatients } from "./recent-patients";
-import { SpecializationChart } from "./specialization-chart";
 import { StatCard } from "./stat-card";
+import { StatusChart } from "./status-chart";
 import { TopDoctors } from "./top-doctors";
 
 export function DashboardView() {
@@ -119,18 +119,14 @@ function DashboardContent({
         </Card>
 
         <Card>
-          <CardHeader title="Conditions" description="New patients in this period" />
+          <CardHeader title="Patient status" description="New patients in this period" />
           <div className="p-5">
-            {stats.conditions.length > 0 ? (
-              <ConditionsChart conditions={stats.conditions} />
-            ) : (
-              noData
-            )}
+            {totals.newPatients > 0 ? <StatusChart statuses={stats.statuses} /> : noData}
           </div>
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <Card>
           <CardHeader title="Patients per doctor" description="Largest caseloads" />
           <div className="p-5">
@@ -143,10 +139,29 @@ function DashboardContent({
         </Card>
 
         <Card>
+          <CardHeader title="Top conditions" description="New patients in this period" />
+          <div className="p-5">
+            {stats.conditions.length > 0 ? (
+              <CategoryBarChart
+                caption="Most common conditions"
+                data={stats.conditions.slice(0, 8)}
+                unit="patient"
+              />
+            ) : (
+              noData
+            )}
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-2 xl:col-span-1">
           <CardHeader title="Specializations" description="Doctors in each field" />
           <div className="p-5">
             {stats.specializations.length > 0 ? (
-              <SpecializationChart data={stats.specializations} />
+              <CategoryBarChart
+                caption="Doctors by specialization"
+                data={stats.specializations}
+                unit="doctor"
+              />
             ) : (
               noData
             )}

@@ -135,6 +135,10 @@ function dashboard(query) {
       newPatients: newPatients.length,
     },
     patientsOverTime: [...buckets].map(([period, count]) => ({ period, count })),
+    statuses: STATUSES.map((status) => ({
+      status,
+      count: newPatients.filter((p) => p.status === status).length,
+    })),
     conditions: countBy(newPatients, "condition"),
     topDoctors: db.doctors
       .map(toDoctor)
