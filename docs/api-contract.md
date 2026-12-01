@@ -1,7 +1,7 @@
 # API contract
 
-The frontend and the Express API agree on this document. The development mock in
-`mocks/` implements it, so changes must be made in both places.
+The frontend and the Express API agree on this document. The backend repository
+implements it, so changes must be made in both places.
 
 - Base path: `/api/v1`
 - Format: JSON
@@ -79,7 +79,7 @@ type Patient = {
 All lists accept `page` (default 1), `limit` (default 10, max 100), `search`,
 `from` and `to` (`YYYY-MM-DD`, inclusive calendar days in the practice's time zone,
 on `createdAt`). Newest records come first. Search matches the beginning of words, so
-"rah" finds "Rahman" but "hman" does not. The development mock matches any part.
+"rah" finds "Rahman" but "hman" does not.
 
 | List     | `search` matches   | Extra filters                     |
 | -------- | ------------------ | --------------------------------- |
