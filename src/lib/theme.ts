@@ -8,9 +8,10 @@ const STORAGE_KEY = "dt-theme";
 
 /**
  * Runs in the page head before anything is painted, so a returning visitor never sees
- * a flash of the wrong theme. A saved choice wins; otherwise the system setting is used.
+ * a flash of the wrong theme. The app is light unless the visitor chose dark, whatever
+ * the system setting is.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
+export const THEME_INIT_SCRIPT = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem("${STORAGE_KEY}")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}})()`;
 
 function subscribe(onChange: () => void) {
   // The attribute on <html> is the single source of truth for the current theme.
