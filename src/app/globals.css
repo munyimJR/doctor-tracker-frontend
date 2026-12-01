@@ -123,6 +123,10 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-canvas font-sans text-ink antialiased;
   }

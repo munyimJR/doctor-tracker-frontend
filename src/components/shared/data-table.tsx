@@ -5,11 +5,19 @@ import { Select } from "@/components/ui/form-controls";
 import { cn } from "@/lib/cn";
 import { nextOrder, type ActiveSort, type SortOrder } from "@/lib/sorting";
 
+/** The least width, in rem, of the column that has no fixed width. */
+const FLEXIBLE_COLUMN_MIN_REM = 12;
+
 export type Column<T> = {
   id: string;
   header: string;
   cell: (row: T) => ReactNode;
   align?: "right";
+  /**
+   * Fixed width in rem. Every column but one should have one, so column positions do
+   * not move when the rows change. The column without a width takes the space left.
+   */
+  width?: number;
   /** The name the API sorts by. Columns without one cannot be sorted. */
   sortKey?: string;
   /** The direction used the first time the column is chosen. */
@@ -54,6 +62,9 @@ export function DataTable<T>({
   const sortMenuId = useId();
   const sortableColumns = columns.filter((column) => column.sortKey);
   const canSort = Boolean(sort && onSortChange && sortableColumns.length > 0);
+  const tableMinWidth =
+    columns.reduce((total, column) => total + (column.width ?? 0), 0) +
+    FLEXIBLE_COLUMN_MIN_REM;
 
   if (errorMessage) return <ErrorState message={errorMessage} onRetry={onRetry} />;
 
@@ -76,7 +87,12 @@ export function DataTable<T>({
       className={cn("transition-opacity", isRefreshing && "opacity-60")}
     >
       <div className="hidden overflow-x-auto lg:block">
-        <table className="w-full text-left text-sm">
+        {/* Fixed layout: widths come from the headings, not from the rows' content,
+            so sorting or filtering never makes the columns jump. */}
+        <table
+          className="w-full table-fixed text-left text-sm"
+          style={{ minWidth: `${tableMinWidth}rem` }}
+        >
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr className="border-y border-line bg-canvas">
@@ -87,6 +103,7 @@ export function DataTable<T>({
                   <th
                     key={column.id}
                     scope="col"
+                    style={column.width ? { width: `${column.width}rem` } : undefined}
                     aria-sort={
                       sortKey && canSort
                         ? isActive
