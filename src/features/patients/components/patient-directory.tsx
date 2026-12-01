@@ -2,11 +2,12 @@
 
 import { SearchX } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { Pagination } from "@/components/shared/pagination";
+import { FilterSelect } from "@/components/shared/filter-select";
 import { SearchInput } from "@/components/shared/search-input";
 import {
   FilterField,
@@ -49,9 +50,6 @@ type PatientDirectoryProps = {
 export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps) {
   const { searchParams, setParams } = useUrlParams();
   const sorting = useTableSort(searchParams, setParams, PATIENT_SORT_FIELDS);
-  // Only the chip for the chosen doctor needs their name; a doctor's own page has none.
-  const { data: doctorOptions } = useDoctorOptions(!doctor);
-  const { conditions } = useFormOptions();
   const [form, setForm] = useState<FormState>(null);
   const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
   const deletePatient = useDeletePatient();
@@ -64,6 +62,9 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     from: readDate(searchParams, "from"),
     to: readDate(searchParams, "to"),
   };
+  // The name is only needed for the chip of a chosen doctor, so nothing is requested
+  // until the address holds one. The panel's own dropdown loads the list when opened.
+  const { data: doctorOptions } = useDoctorOptions(Boolean(filters.doctorId));
   const chosenDoctor = doctorOptions?.find((option) => option.id === filters.doctorId);
   const statusLabel = filters.status
     ? (STATUS_LABELS[filters.status as PatientStatus] ?? filters.status)
@@ -125,7 +126,7 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
     page,
     limit: PAGE_SIZE,
   });
-  const goToPage = useCallback((next: number) => setParams({ page: next }), [setParams]);
+  const goToPage = (next: number) => setParams({ page: next });
   useClampPage(isPlaceholderData ? undefined : data?.meta, page, goToPage);
 
   const actions = (patient: Patient) => (
@@ -230,18 +231,10 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
           }
           filters={
             <>
-              <FilterField label="Condition">
-                <Select
-                  aria-label="Condition"
-                  value={filters.condition ?? ""}
-                  onChange={(event) => setParams({ condition: event.target.value })}
-                >
-                  <option value="">All conditions</option>
-                  {conditions.map((condition) => (
-                    <option key={condition}>{condition}</option>
-                  ))}
-                </Select>
-              </FilterField>
+              <ConditionFilter
+                value={filters.condition ?? ""}
+                onChange={(condition) => setParams({ condition })}
+              />
               <FilterField label="Status">
                 <Select
                   aria-label="Status"
@@ -361,5 +354,25 @@ function DoctorFilter({
         </option>
       ))}
     </Select>
+  );
+}
+
+/** Loads its options when the Filter panel opens, not when the page loads. */
+function ConditionFilter({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { conditions } = useFormOptions();
+  return (
+    <FilterSelect
+      label="Condition"
+      allLabel="All conditions"
+      value={value}
+      options={conditions}
+      onChange={onChange}
+    />
   );
 }

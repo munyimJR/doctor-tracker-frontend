@@ -5,7 +5,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { Fragment } from "react";
 import type { SortOrder } from "@/lib/sorting";
 
-export type SortChoice = {
+type SortChoice = {
   key: string;
   order: SortOrder;
   label: string;

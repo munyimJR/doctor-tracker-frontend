@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { authApi } from "./api";
 import { getSafeRedirect } from "./safe-redirect";
 
-export const authKeys = {
+const authKeys = {
   me: ["auth", "me"] as const,
 };
 
