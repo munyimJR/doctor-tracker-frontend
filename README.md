@@ -47,32 +47,28 @@ You need Node.js 20.9 or newer.
    cp .env.example .env.local
    ```
 
-3. Start an API. Either run the Express backend and set `API_URL` to its address, or
-   use the included development mock in a second terminal.
+3. Start the API. The app contains no sample data of its own: every list, number and
+   chart comes from the
+   [backend](https://github.com/munyimJR/doctor-tracker-backend). Follow its setup
+   guide, including `npm run seed`, and keep it running on port 5000. If it runs
+   elsewhere, set `API_URL` in `.env.local` to its address.
 
-   ```bash
-   npm run mock
-   ```
-
-4. Start the app and open <http://localhost:3000>.
+4. Start the app and open <http://localhost:3000>. Sign in with the administrator
+   created by the backend's seed command.
 
    ```bash
    npm run dev
    ```
 
-The sign-in details for the mock are listed in [.env.example](.env.example). The mock
-keeps sample data in memory, resets when restarted and is not meant for deployment.
-
 ### Scripts
 
-| Command                       | Purpose                           |
-| ----------------------------- | --------------------------------- |
-| `npm run dev`                 | Development server                |
-| `npm run mock`                | Development mock API on port 5000 |
-| `npm run build` / `npm start` | Production build and server       |
-| `npm run lint`                | ESLint                            |
-| `npm run typecheck`           | Route types and TypeScript        |
-| `npm run format`              | Prettier                          |
+| Command                       | Purpose                     |
+| ----------------------------- | --------------------------- |
+| `npm run dev`                 | Development server          |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint`                | ESLint                      |
+| `npm run typecheck`           | Route types and TypeScript  |
+| `npm run format`              | Prettier                    |
 
 ## System architecture
 
@@ -112,7 +108,6 @@ src/
 ├── lib/            API client, query client, formatting, validation
 ├── config/         Navigation, query keys, constants
 └── proxy.ts        Route protection
-mocks/              Development mock API
 ```
 
 ## Technical decisions
