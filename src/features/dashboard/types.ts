@@ -11,6 +11,7 @@ export type DashboardParams = {
 
 export type NamedCount = { name: string; count: number };
 export type PeriodCount = { period: string; count: number };
+export type AgeGroup = { name: string; range: string; count: number };
 
 export type TopDoctor = {
   id: string;
@@ -31,6 +32,7 @@ export type DashboardStats = {
   statuses: { status: PatientStatus; count: number }[];
   conditions: NamedCount[];
   topDoctors: TopDoctor[];
-  specializations: NamedCount[];
+  ageGroups: AgeGroup[];
+  patientsBySpecialization: NamedCount[];
   recentPatients: Patient[];
 };
