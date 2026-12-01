@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
 import { Pagination } from "@/components/shared/pagination";
-import { FilterSelect } from "@/components/shared/filter-select";
 import { SearchInput } from "@/components/shared/search-input";
 import {
   FilterField,
@@ -20,7 +19,7 @@ import { EmptyState } from "@/components/ui/feedback";
 import { Select } from "@/components/ui/form-controls";
 import { PAGE_SIZE } from "@/config/pagination";
 import { useDoctorOptions } from "@/features/doctors/hooks";
-import { useFormOptions } from "@/features/options/hooks";
+import { OptionFilter } from "@/features/options/components/option-filter";
 import { useClampPage } from "@/hooks/use-clamp-page";
 import { useTableSort } from "@/hooks/use-table-sort";
 import { readDate, readPage, useUrlParams } from "@/hooks/use-url-params";
@@ -231,7 +230,10 @@ export function PatientDirectory({ doctor, renderHeader }: PatientDirectoryProps
           }
           filters={
             <>
-              <ConditionFilter
+              <OptionFilter
+                label="Condition"
+                allLabel="All conditions"
+                field="conditions"
                 value={filters.condition ?? ""}
                 onChange={(condition) => setParams({ condition })}
               />
@@ -354,25 +356,5 @@ function DoctorFilter({
         </option>
       ))}
     </Select>
-  );
-}
-
-/** Loads its options when the Filter panel opens, not when the page loads. */
-function ConditionFilter({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { conditions } = useFormOptions();
-  return (
-    <FilterSelect
-      label="Condition"
-      allLabel="All conditions"
-      value={value}
-      options={conditions}
-      onChange={onChange}
-    />
   );
 }
