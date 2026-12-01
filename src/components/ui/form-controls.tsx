@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 const controlClasses = cn(
   "h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink transition-colors",
   "placeholder:text-ink-soft/70 hover:border-line-strong",
-  "focus:border-primary-500 focus:ring-3 focus:ring-primary-100 focus:outline-none",
+  "focus:border-primary-500 focus:ring-3 focus:ring-tint focus:outline-none",
   "disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-soft",
   "aria-invalid:border-danger aria-invalid:focus:ring-danger-soft",
 );

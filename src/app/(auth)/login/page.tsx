@@ -1,6 +1,7 @@
 import { ChartColumn, ShieldCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { Brand } from "@/components/layout/brand";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LoginForm } from "@/features/auth/components/login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -37,7 +38,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </ul>
       </aside>
 
-      <main className="flex items-center justify-center bg-surface px-6 py-12">
+      <main className="relative flex items-center justify-center bg-surface px-6 py-12">
+        <ThemeToggle className="absolute top-5 right-5" />
         <div className="w-full max-w-sm">
           <Brand />
           <h1 className="mt-10 text-3xl font-extrabold tracking-tight">Welcome back</h1>

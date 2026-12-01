@@ -67,17 +67,17 @@ export function PatientStatusDonut({ data, patientsHref }: PatientStatusDonutPro
     .join(". ");
 
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-base font-semibold">Patient status</h2>
-          <p className="mt-0.5 text-sm text-gray-500">New patients in this period</p>
+          <p className="mt-0.5 text-sm text-ink-soft">New patients in this period</p>
         </div>
         <CardMenu patientsHref={patientsHref} />
       </header>
 
       {total === 0 ? (
-        <p className="py-16 text-center text-sm text-gray-500">
+        <p className="py-16 text-center text-sm text-ink-soft">
           No patients were registered in this period.
         </p>
       ) : (
@@ -140,7 +140,7 @@ export function PatientStatusDonut({ data, patientsHref }: PatientStatusDonutPro
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-3xl font-bold">{formatNumber(total)}</span>
-              <span className="text-sm text-gray-400">patients</span>
+              <span className="text-sm text-ink-soft">patients</span>
             </div>
           </div>
 
@@ -155,13 +155,13 @@ export function PatientStatusDonut({ data, patientsHref }: PatientStatusDonutPro
                 onBlur={() => setActiveStatus(null)}
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors",
-                  activeStatus === slice.status && "bg-gray-50",
+                  activeStatus === slice.status && "bg-muted",
                 )}
               >
                 <Dot color={slice.fill} />
                 <span className="min-w-0 truncate">{slice.name}</span>
                 <span className="font-bold">{formatNumber(slice.count)}</span>
-                <span className="ml-auto text-gray-500">{slice.percentage}%</span>
+                <span className="ml-auto text-ink-soft">{slice.percentage}%</span>
               </li>
             ))}
           </ul>
@@ -183,11 +183,11 @@ function Dot({ color }: { color: string }) {
 
 function StatusTooltip({ slice }: { slice: Slice }) {
   return (
-    <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm whitespace-nowrap shadow-md">
+    <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm whitespace-nowrap shadow-md">
       <Dot color={slice.fill} />
       <span>{slice.name}</span>
       <span className="font-bold">{formatNumber(slice.count)}</span>
-      <span className="text-gray-500">{slice.percentage}%</span>
+      <span className="text-ink-soft">{slice.percentage}%</span>
     </div>
   );
 }
@@ -197,7 +197,7 @@ function CardMenu({ patientsHref }: { patientsHref: string }) {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label="Patient status options"
-        className="-mt-1 -mr-1 rounded-lg p-1.5 text-gray-500 hover:bg-gray-50 hover:text-ink"
+        className="-mt-1 -mr-1 rounded-lg p-1.5 text-ink-soft hover:bg-muted hover:text-ink"
       >
         <MoreHorizontal className="size-5" aria-hidden />
       </DropdownMenu.Trigger>
@@ -205,12 +205,12 @@ function CardMenu({ patientsHref }: { patientsHref: string }) {
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
-          className="z-30 min-w-48 rounded-xl border border-line bg-white p-1 shadow-md"
+          className="z-30 min-w-48 rounded-xl border border-line bg-surface p-1 shadow-md"
         >
           <DropdownMenu.Item asChild>
             <Link
               href={patientsHref}
-              className="block cursor-pointer rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-gray-50"
+              className="block cursor-pointer rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted"
             >
               View these patients
             </Link>

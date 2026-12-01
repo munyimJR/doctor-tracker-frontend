@@ -22,7 +22,7 @@ export function DateRangeFilter({
   return (
     <fieldset
       className={cn(
-        "grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-line bg-surface px-3 py-2 focus-within:border-primary-500 focus-within:ring-3 focus-within:ring-primary-100 sm:flex sm:h-10 sm:py-0",
+        "grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 rounded-lg border border-line bg-surface px-3 py-2 focus-within:border-primary-500 focus-within:ring-3 focus-within:ring-tint sm:flex sm:h-10 sm:py-0",
         className,
       )}
     >

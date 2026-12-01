@@ -19,7 +19,7 @@ export function StatCard({ label, value, note, icon: Icon }: StatCardProps) {
     <Card ref={cardRef} className="p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-semibold text-ink-soft">{label}</p>
-        <span className="hidden rounded-lg bg-primary-100 p-2 text-primary-700 sm:block">
+        <span className="hidden rounded-lg bg-tint p-2 text-tint-ink sm:block">
           <Icon className="size-4" aria-hidden />
         </span>
       </div>

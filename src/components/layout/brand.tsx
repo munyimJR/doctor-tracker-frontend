@@ -5,7 +5,7 @@ export function Brand() {
     <span className="flex items-center gap-2.5">
       <LogoMark className="size-9 shrink-0" />
       <span className="font-display text-lg font-extrabold tracking-tight">
-        Doctor <span className="text-primary-500">Tracker</span>
+        Doctor <span className="text-link">Tracker</span>
       </span>
     </span>
   );

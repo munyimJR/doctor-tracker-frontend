@@ -24,7 +24,7 @@ export function Drawer({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-ink/40" />
+        <Dialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-black/50" />
         <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md animate-slide-in-right flex-col bg-surface shadow-overlay">
           <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
             <div>

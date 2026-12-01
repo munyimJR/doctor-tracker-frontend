@@ -31,7 +31,7 @@ function DoctorName({ doctor }: { doctor: Doctor }) {
       <div className="min-w-0">
         <Link
           href={`/doctors/${doctor.id}`}
-          className="block truncate font-semibold hover:text-primary-600"
+          className="block truncate font-semibold hover:text-link"
         >
           {doctor.name}
         </Link>

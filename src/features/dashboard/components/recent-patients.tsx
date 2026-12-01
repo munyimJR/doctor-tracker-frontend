@@ -14,7 +14,7 @@ export function RecentPatients({ patients }: { patients: Patient[] }) {
           <PatientName patient={patient} />
           <Link
             href={`/doctors/${patient.doctor.id}`}
-            className="truncate text-sm hover:text-primary-600"
+            className="truncate text-sm hover:text-link"
           >
             {patient.doctor.name}
           </Link>

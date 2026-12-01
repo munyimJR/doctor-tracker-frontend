@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 const tones = {
   neutral: "bg-muted text-ink-soft",
-  primary: "bg-primary-100 text-primary-800",
+  primary: "bg-tint text-tint-ink",
   success: "bg-success-soft text-success-ink",
   warning: "bg-warning-soft text-warning-ink",
   info: "bg-info-soft text-info-ink",

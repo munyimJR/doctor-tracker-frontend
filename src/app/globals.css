@@ -24,6 +24,12 @@
   --color-ink: #1a1c1e;
   --color-ink-soft: #5b626c;
 
+  /* Soft brand surfaces and brand-colored text. They change with the theme. */
+  --color-tint: #d7f8e8;
+  --color-tint-ink: #0d4049;
+  --color-link: #1f6d6b;
+  --color-link-strong: #15565b;
+
   --color-success-soft: #f5fcd2;
   --color-success-ink: #3b6506;
   --color-warning-soft: #fff3c3;
@@ -64,10 +70,51 @@
  * carries the exact numbers because the lightest shade has limited contrast.
  */
 :root {
+  color-scheme: light;
   --chart-1: #0b8f7c;
   --status-under-treatment: #0d4049;
   --status-stable: #14917f;
   --status-follow-up: #5dbfae;
+}
+
+/*
+ * Dark theme. Only the values change; components keep using the same token names.
+ * The inline script in the root layout sets data-theme before the first paint.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: #0a1113;
+  --color-surface: #111b1e;
+  --color-muted: #192528;
+  --color-line: #25353a;
+  --color-line-strong: #3b4d54;
+  --color-ink: #e9f0f1;
+  --color-ink-soft: #9fb0b5;
+
+  --color-tint: #17393a;
+  --color-tint-ink: #8fe0cf;
+  --color-link: #5fd0bc;
+  --color-link-strong: #8fe0cf;
+
+  --color-success-soft: #1d2a10;
+  --color-success-ink: #b7e07a;
+  --color-warning-soft: #33270c;
+  --color-warning-ink: #f2cd75;
+  --color-info-soft: #11283a;
+  --color-info-ink: #8fc4f5;
+  --color-danger-soft: #3a1620;
+  --color-danger: #e04f73;
+  --color-danger-ink: #ff9bb2;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 20px 48px rgb(0 0 0 / 0.6);
+
+  --chart-1: #2fc3ad;
+  /* Lightest is the most prominent on a dark surface. */
+  --status-under-treatment: #9be3d3;
+  --status-stable: #2fb5a0;
+  --status-follow-up: #1b7a6d;
 }
 
 @theme inline {

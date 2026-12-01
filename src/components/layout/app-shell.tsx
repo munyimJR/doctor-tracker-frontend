@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "./breadcrumbs";
+import { ThemeToggle } from "./theme-toggle";
 import { SidebarContent } from "./sidebar-content";
 
 type AppShellProps = {
@@ -43,7 +44,7 @@ export function AppShell({ account, children }: AppShellProps) {
             </Button>
           </Dialog.Trigger>
           <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-ink/40" />
+            <Dialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-black/50" />
             <Dialog.Content
               aria-describedby={undefined}
               className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] animate-slide-in-left bg-surface shadow-overlay"
@@ -64,6 +65,7 @@ export function AppShell({ account, children }: AppShellProps) {
           </Dialog.Portal>
         </Dialog.Root>
         <Breadcrumbs />
+        <ThemeToggle className="ml-auto" />
       </header>
 
       <main id="main-content" className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
