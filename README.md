@@ -161,9 +161,57 @@ API must trust the proxy headers to rate-limit by visitor address.
 Deploy to Vercel or another Node.js host and set `API_URL` to the public address of the
 API **before building**, because rewrites are fixed at build time.
 
-## Screenshots
+## Visual evidence
 
-Desktop and mobile screenshots will be added once the app runs against the live API.
+Captured from the running application with the sample data from the backend's seed
+command.
+
+### Desktop
+
+|                                                                 |                                                                  |
+| --------------------------------------------------------------- | ---------------------------------------------------------------- |
+| ![Sign in](docs/screenshots/desktop-login.jpg)                  | ![Doctors](docs/screenshots/desktop-doctors.jpg)                 |
+| **Sign in:** protected portal, clear error and expiry messages  | **Doctors:** search, filters, pagination, add doctor             |
+| ![Doctor profile](docs/screenshots/desktop-doctor-profile.jpg)  | ![Patients](docs/screenshots/desktop-patients.jpg)               |
+| **Doctor profile:** assigned patients with add, edit and delete | **Patients:** search, condition, status, doctor and date filters |
+
+![Dashboard](docs/screenshots/desktop-dashboard.jpg)
+
+**Dashboard:** totals, date range, registrations over time, patient status, top
+conditions, specializations and caseloads, all aggregated by the database.
+
+![Edit patient](docs/screenshots/desktop-edit-patient.jpg)
+
+**Edit patient:** a side panel with validation, so the list stays in view.
+
+### Mobile
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/mobile-login.jpg" alt="Sign in on mobile" width="190"></td>
+    <td><img src="docs/screenshots/mobile-doctors.jpg" alt="Doctors on mobile" width="190"></td>
+    <td><img src="docs/screenshots/mobile-patients.jpg" alt="Patients on mobile" width="190"></td>
+    <td><img src="docs/screenshots/mobile-dashboard.jpg" alt="Dashboard on mobile" width="190"></td>
+  </tr>
+  <tr>
+    <td align="center">Sign in</td>
+    <td align="center">Doctors as cards</td>
+    <td align="center">Patients as cards</td>
+    <td align="center">Dashboard</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/mobile-doctor-profile.jpg" alt="Doctor profile on mobile" width="190"></td>
+    <td><img src="docs/screenshots/mobile-edit-patient.jpg" alt="Edit patient on mobile" width="190"></td>
+    <td><img src="docs/screenshots/mobile-menu.jpg" alt="Menu on mobile" width="190"></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td align="center">Doctor profile</td>
+    <td align="center">Edit patient</td>
+    <td align="center">Menu with sign out</td>
+    <td></td>
+  </tr>
+</table>
 
 ## Design credits
 
