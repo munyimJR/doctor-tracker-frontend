@@ -14,10 +14,10 @@ import type { DashboardParams, DashboardStats } from "../types";
 import { CategoryBarChart } from "./category-bar-chart";
 import { DashboardFilters } from "./dashboard-filters";
 import { DashboardSkeleton } from "./dashboard-skeleton";
+import { PatientStatusDonut } from "./patient-status-donut";
 import { PatientsTrendChart } from "./patients-trend-chart";
 import { RecentPatients } from "./recent-patients";
 import { StatCard } from "./stat-card";
-import { StatusChart } from "./status-chart";
 import { TopDoctors } from "./top-doctors";
 
 export function DashboardView() {
@@ -118,12 +118,10 @@ function DashboardContent({
           </div>
         </Card>
 
-        <Card>
-          <CardHeader title="Patient status" description="New patients in this period" />
-          <div className="p-5">
-            {totals.newPatients > 0 ? <StatusChart statuses={stats.statuses} /> : noData}
-          </div>
-        </Card>
+        <PatientStatusDonut
+          data={stats.statuses}
+          patientsHref={`/patients?from=${params.from}&to=${params.to}`}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
