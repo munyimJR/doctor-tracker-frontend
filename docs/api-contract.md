@@ -112,7 +112,10 @@ type DashboardStats = {
     specialization: string;
     patientCount: number;
   }[]; // top 5
-  specializations: { name: string; count: number }[]; // doctors, largest first
+  // Patients registered in the range. Every band is listed, in age order.
+  ageGroups: { name: string; range: string; count: number }[]; // Children 0–12, Teens 13–19, Adults 20–64, Seniors 65+
+  // Patients registered in the range, grouped by their doctor's specialization.
+  patientsBySpecialization: { name: string; count: number }[]; // largest first
   recentPatients: Patient[]; // newest 5
 };
 ```

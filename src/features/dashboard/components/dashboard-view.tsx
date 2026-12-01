@@ -11,6 +11,7 @@ import { formatDate, formatNumber, pluralize } from "@/lib/format";
 import { readDashboardParams } from "../date-range";
 import { useDashboardStats } from "../hooks";
 import type { DashboardParams, DashboardStats } from "../types";
+import { AgeGroupsChart } from "./age-groups-chart";
 import { CategoryBarChart } from "./category-bar-chart";
 import { DashboardFilters } from "./dashboard-filters";
 import { DashboardSkeleton } from "./dashboard-skeleton";
@@ -124,12 +125,23 @@ function DashboardContent({
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader title="Patients per doctor" description="Largest caseloads" />
           <div className="p-5">
             {stats.topDoctors.length > 0 ? (
               <TopDoctors doctors={stats.topDoctors} />
+            ) : (
+              noData
+            )}
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader title="Patients by age" description="New patients in this period" />
+          <div className="p-5">
+            {totals.newPatients > 0 ? (
+              <AgeGroupsChart groups={stats.ageGroups} />
             ) : (
               noData
             )}
@@ -151,14 +163,17 @@ function DashboardContent({
           </div>
         </Card>
 
-        <Card className="lg:col-span-2 xl:col-span-1">
-          <CardHeader title="Specializations" description="Doctors in each field" />
+        <Card>
+          <CardHeader
+            title="Patients by specialization"
+            description="New patients in this period"
+          />
           <div className="p-5">
-            {stats.specializations.length > 0 ? (
+            {stats.patientsBySpecialization.length > 0 ? (
               <CategoryBarChart
-                caption="Doctors by specialization"
-                data={stats.specializations}
-                unit="doctor"
+                caption="Patients by specialization"
+                data={stats.patientsBySpecialization}
+                unit="patient"
               />
             ) : (
               noData
