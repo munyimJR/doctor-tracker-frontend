@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { DateRangeFilter } from "@/components/shared/date-range-filter";
-import { FilterSelect } from "@/components/shared/filter-select";
 import { PageHeader } from "@/components/shared/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/shared/search-input";
@@ -16,7 +15,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { PAGE_SIZE } from "@/config/pagination";
-import { useFormOptions } from "@/features/options/hooks";
+import { OptionFilter } from "@/features/options/components/option-filter";
 import { useClampPage } from "@/hooks/use-clamp-page";
 import { useTableSort } from "@/hooks/use-table-sort";
 import { readDate, readPage, useUrlParams } from "@/hooks/use-url-params";
@@ -209,11 +208,17 @@ export function DoctorsView() {
           }
           filters={
             <>
-              <SpecializationFilter
+              <OptionFilter
+                label="Specialization"
+                allLabel="All specializations"
+                field="specializations"
                 value={params.specialization ?? ""}
                 onChange={(specialization) => setParams({ specialization })}
               />
-              <HospitalFilter
+              <OptionFilter
+                label="Hospital"
+                allLabel="All hospitals"
+                field="hospitals"
                 value={params.hospital ?? ""}
                 onChange={(hospital) => setParams({ hospital })}
               />
@@ -258,47 +263,5 @@ export function DoctorsView() {
 
       <DoctorFormDrawer open={isFormOpen} onOpenChange={setIsFormOpen} />
     </>
-  );
-}
-
-/*
- * These dropdowns load their options when the Filter panel opens, not when the page
- * loads, so a visitor who never opens the panel never makes the request.
- */
-function SpecializationFilter({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { specializations } = useFormOptions();
-  return (
-    <FilterSelect
-      label="Specialization"
-      allLabel="All specializations"
-      value={value}
-      options={specializations}
-      onChange={onChange}
-    />
-  );
-}
-
-function HospitalFilter({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { hospitals } = useFormOptions();
-  return (
-    <FilterSelect
-      label="Hospital"
-      allLabel="All hospitals"
-      value={value}
-      options={hospitals}
-      onChange={onChange}
-    />
   );
 }
